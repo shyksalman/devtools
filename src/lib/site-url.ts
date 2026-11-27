@@ -1,0 +1,10 @@
+export function getSiteUrl(): URL | undefined {
+  const value = process.env.DEVTOOLBOX_SITE_URL;
+  if (!value) return;
+  const url = new URL(value);
+  if ((url.protocol !== "https:" && url.protocol !== "http:") ||
+    url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("DEVTOOLBOX_SITE_URL must be an HTTP(S) origin.");
+  }
+  return url;
+}

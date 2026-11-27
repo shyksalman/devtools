@@ -1,0 +1,142 @@
+const jwtExample = "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vLXVzZXIiLCJleHAiOjE5MDAwMDAwMDB9.";
+
+export type ToolContent = {
+  title: string;
+  description: string;
+  inputLabel: string;
+  action: string;
+  sample: string;
+  extension?: string;
+  usage: string;
+  limits: string;
+  related: string[];
+};
+
+export const toolContent: Record<string, ToolContent> = {
+  "json-validator": {
+    title: "JSON Validator",
+    description: "Check JSON syntax and see why a payload, fixture or configuration fails to parse.",
+    inputLabel: "JSON", action: "Validate JSON", sample: '{"status":"ok","items":[1,2,3]}',
+    usage: "Paste one JSON value and select Validate JSON. A passing result identifies the top-level type. Arrays, strings, booleans, numbers and null are valid JSON values.",
+    limits: "Validation checks syntax. For trailing commas, use Correct JSON in the JSON Formatter. Application-specific rules require a separate schema.",
+    related: ["json-formatter", "json-comparer", "yaml-to-json"],
+  },
+  "json-comparer": {
+    title: "JSON Comparer and Diff Tool",
+    description: "Compare two JSON documents and inspect highlighted additions, removals and changes with before and after values.",
+    inputLabel: "", action: "", sample: "",
+    usage: "Paste your original JSON on the left and the updated JSON on the right. Select Compare JSON to highlight differences in both documents, then filter by added, removed or changed. Result paths use JSON Pointer. For example, /items/0/name refers to the first item’s name.",
+    limits: "Object key order and whitespace are ignored. Array items are compared by position, so reordering an array may show multiple changes. An entirely added or removed object counts once at its path.",
+    related: ["json-formatter", "json-validator", "json-to-typescript"],
+  },
+  "jwt-decoder": {
+    title: "JWT Decoder",
+    description: "Decode a JSON Web Token locally to inspect its header, claims and UTC timestamps.",
+    inputLabel: "Compact JWT", action: "Decode JWT", sample: jwtExample, extension: "json",
+    usage: "Paste a three-part token and decode it. Inspect the algorithm in the header and claims such as sub, iat, nbf and exp in the payload.",
+    limits: "Decoding does not verify the signature or establish that a token is trusted. The example is unsigned. Encrypted five-part tokens require decryption and are unsupported.",
+    related: ["base64", "json-formatter", "json-validator"],
+  },
+  base64: {
+    title: "Base64 Encoder and Decoder",
+    description: "Encode UTF-8 text as standard Base64 or Base64URL, and decode it back to text.",
+    inputLabel: "Text or Base64", action: "Convert Base64", sample: "Hello, café ☕",
+    usage: "Select Encode for plain text or Decode for Base64. Choose Base64URL for the alphabet used by JWTs and URL-safe encodings. Wrapped Base64 with spaces and newlines is accepted.",
+    limits: "The decoder displays UTF-8 text. Base64 encodes data and provides no confidentiality. Binary payloads require a separate file workflow.",
+    related: ["url-encoder", "jwt-decoder", "json-formatter"],
+  },
+  "url-encoder": {
+    title: "URL Encoder and Decoder",
+    description: "Encode a URL component or decode percent escapes in query values and form data.",
+    inputLabel: "URL component", action: "Convert URL text", sample: "café & tea + ice",
+    usage: "Encode a single value before placing it in a query or path. Select Form field when working with application/x-www-form-urlencoded data, where a plus sign represents a space.",
+    limits: "In URL component mode a literal plus remains a plus during decoding. Encode a complete URL only when it is itself a query value, such as a redirect target.",
+    related: ["base64", "curl-to-python", "regex-tester"],
+  },
+  "uuid-generator": {
+    title: "UUID v4 Generator",
+    description: "Generate one or up to 100 random UUID v4 identifiers for fixtures and test records.",
+    inputLabel: "Number of UUIDs", action: "Generate UUIDs", sample: "5",
+    usage: "Enter a quantity from 1 to 100. Copy the generated UUIDs as a newline-separated list for test data or identifiers.",
+    limits: "UUIDs use the browser’s cryptographically secure random generator. Generation requires HTTPS or localhost.",
+    related: ["json-formatter", "regex-tester", "cron-generator"],
+  },
+  "regex-tester": {
+    title: "JavaScript Regex Tester",
+    description: "Test a JavaScript regular expression against sample text and inspect match positions and capture groups.",
+    inputLabel: "Test text", action: "Test regex", sample: "Order #402\nOrder #1138", extension: "json",
+    usage: "Enter a pattern without surrounding slashes. Use g to list repeated matches, i for case-insensitive matching and m to apply line anchors to each line.",
+    limits: "Results use JavaScript RegExp syntax and UTF-16 positions. Each run reports up to 1,000 matches, with a separate limit on captured text. Patterns that take too long are stopped in a background worker.",
+    related: ["url-encoder", "json-validator", "uuid-generator"],
+  },
+  "cron-generator": {
+    title: "Cron Expression Generator",
+    description: "Build a five-field cron expression from a preset and preview the next five scheduled times.",
+    inputLabel: "Cron expression", action: "Preview schedule", sample: "0 9 * * MON-FRI",
+    usage: "Pick a preset or enter minute, hour, day of month, month and weekday. Preview the schedule in UTC or specify an IANA time zone such as America/New_York.",
+    limits: "The preview uses five-field cron syntax. Quartz expressions, @daily aliases and scheduler-specific extensions should be translated before previewing. Confirm the timezone on the scheduler that runs the job.",
+    related: ["regex-tester", "uuid-generator", "json-validator"],
+  },
+  "curl-to-python": {
+    title: "cURL to Python Requests Converter",
+    description: "Turn a literal cURL command into Python requests code without sending the HTTP request.",
+    inputLabel: "cURL command", action: "Convert to Python", extension: "py",
+    sample: "curl 'https://example.com/api/items' \\\n  -H 'Accept: application/json' \\\n  --json '{\"name\":\"demo\"}'",
+    usage: "Paste a cURL command copied from a terminal or browser Network panel. Review the generated Python and install requests in your Python environment before running it.",
+    limits: "Supports one HTTP URL, headers, literal data, basic auth, cookies and redirects. Shell expansions, files, multipart forms and unsupported flags produce errors. Review any credentials before sharing the output.",
+    related: ["url-encoder", "json-formatter", "webhook-inspector"],
+  },
+  "json-to-typescript": {
+    title: "JSON to TypeScript Converter",
+    description: "Infer an editable TypeScript type from a JSON example, including nested objects and mixed arrays.",
+    inputLabel: "JSON example", action: "Generate TypeScript", extension: "ts",
+    sample: '{"id":1,"label":"demo","tags":["api","test"],"metadata":null}',
+    usage: "Paste an example payload and copy the generated Root type into your project. The tool quotes property names and infers a union from different array members.",
+    limits: "The type reflects the example alone. Review optional properties and empty arrays, which become unknown[]. The generated type provides compile-time checks.",
+    related: ["json-validator", "json-formatter", "yaml-to-json"],
+  },
+  "yaml-to-json": {
+    title: "YAML to JSON Converter",
+    description: "Convert a YAML 1.2 document to indented JSON and find YAML parsing errors.",
+    inputLabel: "YAML document", action: "Convert to JSON", extension: "json",
+    sample: "service: toolbox\nreplicas: 2\nfeatures:\n  - browser-only\n  - no-signup",
+    usage: "Paste a YAML document from a configuration file and convert it. Lists and mappings become arrays and objects. Quote version numbers and identifiers if their spelling matters.",
+    limits: "Accepts one document with string mapping keys. Duplicate keys, unsupported tags, excessive alias expansion and integers beyond the safe range produce errors.",
+    related: ["json-formatter", "json-validator", "json-to-typescript"],
+  },
+  "sql-formatter": {
+    title: "SQL Formatter",
+    description: "Uppercase common SQL keywords and separate clauses for readable queries.",
+    inputLabel: "SQL statement", action: "Format SQL", extension: "sql",
+    sample: "select id, email from customers where active = true order by id desc;",
+    usage: "Paste a query to separate top-level clauses such as SELECT, FROM, WHERE and ORDER BY. The formatter preserves quoted strings and identifiers.",
+    limits: "Formats common SQL syntax without running or validating a query against a database. Review vendor-specific procedural SQL before using the result.",
+    related: ["json-formatter", "regex-tester", "html-formatter"],
+  },
+  "html-formatter": {
+    title: "HTML Formatter",
+    description: "Indent HTML documents and fragments while preserving significant whitespace.",
+    inputLabel: "HTML markup", action: "Format HTML", extension: "html",
+    sample: '<main><article><h1>Release notes</h1><p>Version 2 is ready.</p></article></main>',
+    usage: "Paste a document or fragment to see readable nesting and line breaks. Copy the formatted source back into your editor.",
+    limits: "The tool displays source as text. Embedded JavaScript and CSS are left alone. Use the CSS Minifier for a stylesheet.",
+    related: ["css-minifier", "json-formatter", "url-encoder"],
+  },
+  "css-minifier": {
+    title: "CSS Minifier",
+    description: "Compact a stylesheet while preserving selector and value syntax and license comments.",
+    inputLabel: "CSS stylesheet", action: "Minify CSS", extension: "css",
+    sample: ".card {\n  color: white;\n  padding: 1rem;\n}\n@media (width >= 600px) {\n  .card { padding: 2rem; }\n}",
+    usage: "Paste a stylesheet to remove layout whitespace, redundant final semicolons and ordinary standalone comments. Download the result as CSS.",
+    limits: "This is whitespace minification. It preserves selector and value text where spacing can be significant. License and source-map comments are kept.",
+    related: ["html-formatter", "json-formatter", "regex-tester"],
+  },
+  "webhook-inspector": {
+    title: "Webhook Inspector",
+    description: "Create a temporary callback URL and inspect incoming test requests.",
+    inputLabel: "", action: "", sample: "",
+    usage: "Create an inbox, send a sample event or give its callback URL to a test sender. Refresh the inbox to inspect the method, selected headers and request body.",
+    limits: "Each inbox lasts 30 minutes and holds the 20 most recent requests. Use synthetic test data. Request bodies are held on the server during that window, and inboxes can be deleted early.",
+    related: ["json-formatter", "curl-to-python", "json-validator"],
+  },
+};

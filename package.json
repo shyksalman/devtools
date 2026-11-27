@@ -1,0 +1,40 @@
+{
+  "name": "devtoolbox",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node tests/workbench.test.cjs",
+    "test:browser": "node tests/browser-smoke.cjs",
+    "test:seo": "node tests/seo.test.cjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-json": "^6.0.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.38.2",
+    "codemirror": "^6.0.1",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@uiw/react-codemirror": "^4.23.8",
+    "yaml": "2.9.1",
+    "prettier": "3.9.8",
+    "cron-parser": "5.6.1",
+    "postcss": "^8.4.49"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.6",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "playwright-core": "1.63.0"
+  }
+}
