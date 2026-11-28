@@ -20,7 +20,7 @@ const inboxes = new Map<string, StoredInbox>();
 let creationWindow = { until: 0, count: 0 };
 
 const response = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 
 function removeInbox(id: string, inbox: StoredInbox) {
   clearTimeout(inbox.timer);

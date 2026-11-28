@@ -24,13 +24,68 @@ async function verify() {
   });
   const browser = await chromium.launch({ executablePath: process.env.DEVTOOLBOX_CHROMIUM_PATH || undefined });
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light", acceptDownloads: true });
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(baseUrl + "/#tools");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Guides" }).click();
+    await page.getByRole("heading", { name: "Developer guides", exact: true }).waitFor();
+    assert.equal(await page.locator(".guide-grid a").count(), 15);
+    await page.getByRole("link", { name: /What Is JSON\? A Complete Developer Guide/ }).click();
+    await page.getByRole("heading", { name: "What Is JSON? A Complete Developer Guide" }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Guide mobile width");
+    await page.getByRole("article").getByRole("link", { name: "JSON Validator", exact: true }).click();
+    await page.getByRole("heading", { name: "JSON Validator", exact: true }).waitFor();
+    await page.getByText("Example input", { exact: true }).waitFor();
+    await page.goto(baseUrl + "/#tools");
+    assert.equal(
+      await page.locator("body").evaluate((body) => getComputedStyle(body).margin),
+      "0px",
+      "The global stylesheet must be applied.",
+    );
+    await page.getByRole("heading", { name: "Paste anything. Get the right tool." }).waitFor();
+    assert.equal(await page.evaluate(async () => (await document.fonts.load('500 16px Geist')).length), 1);
+    const bench = page.getByRole("region", { name: "Paste and detect" });
+    const result = bench.getByRole("region", { name: "Result" });
+    await bench.getByRole("link", { name: "Open JSON Formatter" }).waitFor();
+    await page.getByRole("button", { name: "JWT", exact: true }).click();
+    await result.getByText(/signatureVerified/).waitFor();
+    await page.getByRole("button", { name: "Cron", exact: true }).click();
+    await result.getByText("Next runs (UTC)").waitFor();
+    await bench.getByRole("textbox", { name: "Your input" }).fill('{"test":}');
+    await bench.getByRole("link", { name: "Open JSON Validator" }).waitFor();
+    await bench.getByRole("button", { name: "Clear" }).click();
+    await bench.getByText("Waiting for input").waitFor();
+    assert.ok(await bench.getByRole("button", { name: "Copy result" }).isDisabled());
+    await page.getByRole("button", { name: "Switch to dark mode" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Switch to light mode" }).waitFor();
+    assert.equal(await page.locator(".site-shell").getAttribute("data-theme"), "dark");
+    const pageColors = () => page.locator(".site-shell").evaluate((shell) => getComputedStyle(shell).getPropertyValue("--bg").trim().toUpperCase());
+    const darkBackground = await pageColors();
+    for (const path of ["/tools/json-formatter", "/about", "/contact", "/privacy", "/tools/no-such-tool"]) {
+      await page.goto(baseUrl + path);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      await page.getByRole("navigation", { name: "Main" }).waitFor();
+      await page.getByRole("navigation", { name: "Popular tools" }).waitFor();
+      await page.getByRole("button", { name: "Switch to light mode" }).waitFor();
+      assert.equal(await pageColors(), darkBackground, path + " must use the saved dark theme.");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path + " mobile width");
+    }
+    await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await page.goto(baseUrl + "/tools/json-formatter");
+    await page.getByRole("button", { name: "Switch to dark mode" }).waitFor();
+    await page.locator(".cm-theme-light").first().waitFor();
+    assert.notEqual(await pageColors(), darkBackground);
+    await page.goto(baseUrl + "/#tools");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Homepage mobile width");
+    console.log("Template homepage passed preview, clear, theme persistence and mobile-width checks.");
     assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 16);
+    await page.getByRole("button", { name: /^JSON\s*3$/ }).click();
+    assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 3);
+    await page.getByRole("button", { name: /^All\s*16$/ }).click();
     await page.getByRole("textbox", { name: "Search developer tools" }).fill("webhook");
     assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 1);
     await page.getByRole("link", { name: /Webhook Inspector/ }).click();
@@ -80,7 +135,10 @@ async function verify() {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(baseUrl + "/tools/json-formatter");
     const json = JSON.stringify(Array.from({ length: 900 }, (_, index) => ({ index })), null, 2);
-    await page.locator(".cm-content").first().fill(json + ",,");
+    const input = page.locator('.cm-content[contenteditable="true"]').first();
+    await input.focus();
+    await input.press("ControlOrMeta+a");
+    await page.keyboard.insertText(json + ",,");
     await page.getByRole("button", { name: "Format JSON", exact: true }).click();
     await page.getByText(/Try Correct JSON/).waitFor();
     await page.getByRole("button", { name: "Correct JSON", exact: true }).click();

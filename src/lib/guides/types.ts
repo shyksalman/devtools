@@ -1,0 +1,17 @@
+export type Question = readonly [question: string, answer: string];
+
+export type DeveloperGuide = {
+  slug: string;
+  title: string;
+  description: string;
+  intro: string;
+  updatedOn?: string;
+  sections: {
+    title: string;
+    paragraphs: string[];
+    code?: { language: string; source: string; result?: string };
+  }[];
+  faq: Question[];
+  tools: string[];
+  related: string[];
+};

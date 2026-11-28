@@ -15,6 +15,7 @@ require.extensions[".ts"] = (module, filename) => {
 const transforms = require("../src/lib/workbench/transforms.ts");
 const converters = require("../src/lib/workbench/converters.ts");
 const { toolContent } = require("../src/lib/workbench/content.ts");
+const { toolRecipes } = require("../src/lib/workbench/recipes.ts");
 const { tools } = require("../src/lib/tools.ts");
 const { formatSql } = require("../src/lib/workbench/sql.ts");
 const { curlToPython } = require("../src/lib/workbench/curl.ts");
@@ -24,6 +25,26 @@ const { jsonHighlightRanges } = require("../src/lib/workbench/json-highlight.ts"
 const { correctJsonCommas } = require("../src/lib/correct-json.ts");
 if (originalTsHandler) require.extensions[".ts"] = originalTsHandler;
 else delete require.extensions[".ts"];
+
+test("documented tool examples match deterministic output", async () => {
+  assert.deepEqual(Object.keys(toolRecipes).sort(), tools.map(({ slug }) => slug).sort());
+  const examples = {
+    "json-formatter": (input) => JSON.stringify(JSON.parse(input), null, 2),
+    "json-validator": transforms.validateJson,
+    base64: (input) => transforms.base64(input, "Encode"),
+    "url-encoder": (input) => transforms.urlEncode(input, "Encode", false),
+    "curl-to-python": curlToPython,
+    "json-to-typescript": transforms.jsonToTypeScript,
+    "yaml-to-json": converters.yamlToJson,
+    "sql-formatter": formatSql,
+    "html-formatter": converters.formatHtml,
+    "css-minifier": converters.minifyCss,
+  };
+  for (const [slug, run] of Object.entries(examples)) {
+    const { input, output } = toolRecipes[slug];
+    assert.equal((await run(input)).trimEnd(), output, slug);
+  }
+});
 
 test("directory lists 16 working entries with unique landing-page content", () => {
   assert.equal(tools.length, 16);

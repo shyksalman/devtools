@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { WebhookEvent, WebhookInbox } from "@/lib/workbench/webhook-types";
 
-const button = "rounded-lg border border-line px-3 py-2 text-sm hover:border-accent focus-visible:outline-accent disabled:opacity-50";
+const button = "btn disabled:opacity-50";
 
 async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -75,9 +75,9 @@ export function WebhookInspector() {
   }
 
   return (
-    <section aria-label="Webhook inbox" className="rounded-2xl border border-line bg-panel/60 p-5">
+    <section aria-label="Webhook inbox" className="workspace p-5">
       {!inbox ? (
-        <button type="button" onClick={() => void run(create)} disabled={busy} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-canvas focus-visible:outline-white disabled:opacity-50">Create inbox</button>
+        <button type="button" onClick={() => void run(create)} disabled={busy} className="btn primary disabled:opacity-50">Create inbox</button>
       ) : (
         <>
           <label htmlFor="callback-url" className="text-sm font-medium">Callback URL</label>
@@ -112,7 +112,7 @@ export function WebhookInspector() {
         </>
       )}
       <p role="status" className="mt-3 text-sm text-muted">{busy ? "Working…" : message && !message.error ? message.text : ""}</p>
-      {message?.error && <p role="alert" className="text-sm text-rose-200">{message.text}</p>}
+      {message?.error && <p role="alert" className="text-sm text-danger">{message.text}</p>}
     </section>
   );
 }

@@ -2,18 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: #090d16;
-  color: #edf2fb;
-  font-family: Arial, Helvetica, sans-serif;
+body { margin: 0; }
+
+.cm-editor:focus-within { outline: 1px solid var(--focus); outline-offset: -1px; }
+.cm-editor { height: 100%; background: var(--bg-subtle) !important; color: var(--text); font-size: 13px; }
+.cm-editor .cm-scroller { font-family: var(--mono); }
+.cm-editor .cm-gutters {
+  border-right: 1px solid var(--border) !important;
+  background: var(--bg-subtle) !important;
+  color: var(--text-3) !important;
 }
-button, input, textarea { font: inherit; }
-::selection { background: rgba(124,156,255,.35); }
-.cm-editor { height: 100%; background: #0b1220 !important; font-size: 13px; }
-.cm-editor.cm-focused { outline: none; }
-.cm-gutters { background: #0b1220 !important; border-right: 1px solid #202b3d !important; }
-.cm-activeLineGutter, .cm-activeLine { background: rgba(124,156,255,.07) !important; }
+.cm-editor .cm-activeLineGutter, .cm-editor .cm-activeLine { background: var(--accent-soft) !important; }
+.cm-editor .cm-cursor { border-color: var(--focus) !important; }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 25%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -10,11 +10,11 @@ const examples = [
 ];
 const kinds = ["added", "removed", "changed"] as const;
 const badges = {
-  added: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
-  removed: "border-rose-400/30 bg-rose-400/10 text-rose-200",
-  changed: "border-amber-400/30 bg-amber-400/10 text-amber-200",
+  added: "border-success/30 bg-success/10 text-success",
+  removed: "border-danger/30 bg-danger/10 text-danger",
+  changed: "border-accent/30 bg-accent/10 text-accent",
 };
-const control = "rounded-lg border border-line px-3 py-2 text-sm hover:border-accent focus-visible:outline-accent";
+const control = "btn";
 
 function HighlightedJson({ label, source, ranges }: {
   label: string;
@@ -91,10 +91,10 @@ export function JsonComparer() {
   } : null, [original, updated, result]);
 
   return (
-    <section aria-label="JSON comparison workspace" className="rounded-2xl border border-line bg-panel/60 p-4 sm:p-5">
+    <section aria-label="JSON comparison workspace" className="workspace p-4 sm:p-5">
       <form onSubmit={compare}>
         <div className="mb-4 flex flex-wrap gap-2">
-          <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-canvas focus-visible:outline-white">Compare JSON</button>
+          <button type="submit" className="btn primary">Compare JSON</button>
           {highlights && <button type="button" className={control} onClick={() => setShowHighlights(!showHighlights)}>
             {showHighlights ? "Edit inputs" : "Show highlights"}
           </button>}
@@ -121,7 +121,7 @@ export function JsonComparer() {
           ))}
         </div>
       </form>
-      {error && <p role="alert" className="mt-4 break-words rounded-lg border border-rose-400/30 p-3 text-sm text-rose-200">{error}</p>}
+      {error && <p role="alert" className="mt-4 break-words rounded-lg border border-danger/30 p-3 text-sm text-danger">{error}</p>}
       <div role="status" className={result ? "mt-6 text-sm text-muted" : "sr-only"}>
         {result && (total === 0 ? "The JSON values are identical." : total + (total === 1 ? " difference found." : " differences found."))}
       </div>

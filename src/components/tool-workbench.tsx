@@ -7,12 +7,12 @@ import { formatHtml, minifyCss, previewCron, yamlToJson } from "@/lib/workbench/
 import { curlToPython } from "@/lib/workbench/curl";
 import { formatSql } from "@/lib/workbench/sql";
 
-const control = "rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-white focus:border-accent focus:outline-none";
-const secondary = "rounded-lg border border-line px-3 py-2 text-sm text-slate-200 hover:border-accent focus-visible:outline-accent disabled:opacity-40";
+const control = "rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none";
+const secondary = "btn disabled:opacity-40";
 const editor = "block w-full resize-y overflow-auto rounded-xl border border-line bg-canvas p-3 font-mono text-sm leading-6 focus:border-accent focus:outline-none";
 type Outcome = { text: string } | { error: string };
 
-export function ToolWorkbench({ slug, content }: { slug: string; content: ToolContent }) {
+export function ToolWorkbench({ slug, content }: { slug: string; content: Pick<ToolContent, "inputLabel" | "action" | "sample" | "extension"> }) {
   const [input, setInput] = useState(slug === "uuid-generator" ? "1" : "");
   const [direction, setDirection] = useState("Encode");
   const [variant, setVariant] = useState(false);
@@ -150,11 +150,11 @@ export function ToolWorkbench({ slug, content }: { slug: string; content: ToolCo
   }
 
   return (
-    <form onSubmit={run} className="min-w-0 rounded-2xl border border-line bg-panel/60 p-4 sm:p-5">
+    <form onSubmit={run} className="min-w-0 workspace p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" onClick={loadExample} className={secondary}>Load example</button>
         <button type="button" onClick={() => { changeInput(""); if (isRegex) setPattern(""); }} className={secondary}>Clear</button>
-        <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-canvas hover:bg-[#9ab1ff] focus-visible:outline-white disabled:opacity-50">
+        <button type="submit" disabled={busy} className="btn primary disabled:opacity-50">
           {busy ? "Processing…" : content.action}
         </button>
       </div>
@@ -195,7 +195,7 @@ export function ToolWorkbench({ slug, content }: { slug: string; content: ToolCo
         </div>
       )}
       <p role="status" className="mb-3 min-h-5 break-words text-sm text-muted">{notice || (output !== null ? "Done." : "")}</p>
-      {outcome && "error" in outcome && <p role="alert" className="mb-4 whitespace-pre-wrap break-words rounded-xl border border-rose-400/30 p-3 text-sm text-rose-200">{outcome.error}</p>}
+      {outcome && "error" in outcome && <p role="alert" className="mb-4 whitespace-pre-wrap break-words rounded-xl border border-danger/30 p-3 text-sm text-danger">{outcome.error}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="min-w-0">
           <div className="mb-2 flex min-h-9 items-center justify-between gap-2">

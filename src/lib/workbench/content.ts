@@ -1,7 +1,8 @@
-const jwtExample = "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vLXVzZXIiLCJleHAiOjE5MDAwMDAwMDB9.";
+import { curlSample, jwtSample } from "./samples";
 
 export type ToolContent = {
   title: string;
+  searchTitle?: string;
   description: string;
   inputLabel: string;
   action: string;
@@ -31,8 +32,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "jwt-decoder": {
     title: "JWT Decoder",
+    searchTitle: "JWT Decoder Online — Inspect Token Expiration",
     description: "Decode a JSON Web Token locally to inspect its header, claims and UTC timestamps.",
-    inputLabel: "Compact JWT", action: "Decode JWT", sample: jwtExample, extension: "json",
+    inputLabel: "Compact JWT", action: "Decode JWT", sample: jwtSample, extension: "json",
     usage: "Paste a three-part token and decode it. Inspect the algorithm in the header and claims such as sub, iat, nbf and exp in the payload.",
     limits: "Decoding does not verify the signature or establish that a token is trusted. The example is unsigned. Encrypted five-part tokens require decryption and are unsupported.",
     related: ["base64", "json-formatter", "json-validator"],
@@ -81,7 +83,7 @@ export const toolContent: Record<string, ToolContent> = {
     title: "cURL to Python Requests Converter",
     description: "Turn a literal cURL command into Python requests code without sending the HTTP request.",
     inputLabel: "cURL command", action: "Convert to Python", extension: "py",
-    sample: "curl 'https://example.com/api/items' \\\n  -H 'Accept: application/json' \\\n  --json '{\"name\":\"demo\"}'",
+    sample: curlSample,
     usage: "Paste a cURL command copied from a terminal or browser Network panel. Review the generated Python and install requests in your Python environment before running it.",
     limits: "Supports one HTTP URL, headers, literal data, basic auth, cookies and redirects. Shell expansions, files, multipart forms and unsupported flags produce errors. Review any credentials before sharing the output.",
     related: ["url-encoder", "json-formatter", "webhook-inspector"],

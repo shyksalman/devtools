@@ -17,20 +17,37 @@ const toolPages = readdirSync(join(base, "tools"))
   .map((name) => "/tools/" + name.slice(0, -5));
 assert.ok(toolPages.length >= 16, "Expected at least 16 tool pages.");
 assert.deepEqual([...toolLinks].sort(), toolPages.sort(), "Homepage links and prerendered tool pages must agree.");
+const directorySchema = JSON.parse(homepage.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "{}")["@graph"];
+assert.deepEqual(
+  directorySchema?.find((item) => item["@type"] === "ItemList")?.itemListElement.map((item) => item.url).sort(),
+  toolPages.map(absolute).sort(),
+  "Homepage structured data must list the published tools.",
+);
 assert.match(robots, /^User-Agent:\s*\*$/mi);
 assert.match(robots, /^Allow:\s*\/$/mi);
 assert.deepEqual(Array.from(robots.matchAll(/^Disallow:\s*(.+)$/gmi), (match) => match[1].trim()), ["/api/"]);
 assert.ok(robots.includes("Sitemap: " + absolute("/sitemap.xml")));
+const infoPages = ["/about", "/contact", "/privacy", "/terms", "/disclaimer", "/faq"];
+const articlePages = readdirSync(join(base, "blog"))
+  .filter((name) => name.endsWith(".html"))
+  .map((name) => "/blog/" + name.slice(0, -5));
+assert.equal(articlePages.length, 15);
+const indexablePages = ["/", "/blog", ...toolPages, ...infoPages, ...articlePages];
+const knownPages = new Set(indexablePages);
+const htmlFor = (path) => path === "/" ? homepage : read(path.slice(1) + ".html");
+const incoming = new Map(indexablePages.map((path) => [path, 0]));
+assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, articlePages.length);
+assert.doesNotMatch(sitemap, /<loc>https?:\/\/(?:localhost|127\.0\.0\.1)(?:[:/])/i);
 assert.deepEqual(
   Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]).sort(),
-  ["/", ...toolPages].map(absolute).sort(),
-  "The sitemap must contain one canonical URL for the homepage and each tool.",
+  indexablePages.map(absolute).sort(),
+  "The sitemap must contain one canonical URL for each indexable page.",
 );
 
 const titles = new Set();
 const descriptions = new Set();
-for (const path of ["/", ...toolPages]) {
-  const html = path === "/" ? homepage : read(path.slice(1) + ".html");
+for (const path of indexablePages) {
+  const html = htmlFor(path);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
   assert.ok(title && !titles.has(title), path + " needs a unique title.");
@@ -40,8 +57,56 @@ for (const path of ["/", ...toolPages]) {
   assert.ok(canonical, path + " needs a canonical URL.");
   assert.equal(new URL(canonical).href, absolute(path), path + " needs a self-referencing canonical.");
   assert.match(html, /<meta name="robots" content="index,\s*follow"/, path + " must allow indexing.");
+  assert.ok(html.includes('<meta property="og:title" content="' + title + '"'), path + " needs a page-specific OG title.");
+  assert.ok(html.includes('<meta name="twitter:title" content="' + title + '"'), path + " needs a page-specific Twitter title.");
+  assert.ok(html.includes('<meta property="og:description" content="' + description + '"'));
+  assert.ok(html.includes('<meta name="twitter:description" content="' + description + '"'));
+  assert.ok(html.includes('<meta property="og:image" content="' + absolute("/social-card") + '"'));
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "{}")["@graph"];
+  if (path !== "/") {
+    const crumb = graph?.find((item) => item["@type"] === "BreadcrumbList");
+    assert.equal(crumb?.itemListElement.at(-1).item, canonical, path + " needs a canonical breadcrumb.");
+  }
+  const internal = [...html.matchAll(/<a\b[^>]*\bhref="(\/(?!\/)[^"]*|#[^"]+)"/g)]
+    .map((match) => new URL(match[1], canonical));
+  for (const link of internal) {
+    assert.ok(knownPages.has(link.pathname), path + " links to missing " + link.pathname);
+    if (link.pathname !== path) incoming.set(link.pathname, incoming.get(link.pathname) + 1);
+    if (link.hash) assert.ok(htmlFor(link.pathname).includes('id="' + link.hash.slice(1) + '"'), path + " has a broken anchor.");
+  }
+  if (path.startsWith("/blog/")) {
+    const article = graph.find((item) => item["@type"] === "BlogPosting");
+    assert.equal(article?.mainEntityOfPage, canonical);
+    assert.ok(html.includes('datetime="' + article.datePublished + '"') || html.includes('dateTime="' + article.datePublished + '"'));
+    assert.match(html, /property="og:type" content="article"/);
+    assert.match(html, /<pre[^>]*><code>/);
+    assert.ok(internal.some((url) => url.pathname.startsWith("/tools/")));
+    assert.ok(internal.some((url) => url.pathname.startsWith("/blog/") && url.pathname !== path));
+  }
+
+  if (path.startsWith("/tools/")) {
+    assert.ok(internal.some((url) => url.pathname.startsWith("/blog/")), path + " needs a guide link.");
+    assert.equal(graph.find((item) => item["@type"] === "WebApplication")?.url, canonical);
+    assert.equal(graph.find((item) => item["@type"] === "BreadcrumbList")?.itemListElement.at(-1).item, canonical);
+    for (const heading of ["What this tool does", "When to use it", "How to use it", "Worked example", "Supported features and limitations", "Common mistakes and edge cases", "Frequently asked questions", "Related tools"]) {
+      assert.ok(html.includes(">" + heading + "</h2>"), path + " needs " + heading + ".");
+    }
+  }
+
+  for (const infoPath of infoPages) {
+    assert.ok(html.includes('href="' + infoPath + '"'), path + " must link to " + infoPath);
+  }
+  assert.doesNotMatch(html, /pagead2\.googlesyndication\.com|class="adsbygoogle"/);
   titles.add(title);
   descriptions.add(description);
 }
 
-console.log("SEO checks passed for the homepage and " + toolPages.length + " tool pages.");
+for (const [path, count] of incoming) assert.ok(count > 0, "Orphan page: " + path);
+
+const notFound = read("_not-found.html");
+assert.match(notFound, /Page not found/);
+assert.match(notFound, /<meta name="robots" content="noindex"/);
+assert.doesNotMatch(notFound, /<meta name="robots" content="index/);
+console.log("SEO checks passed for " + indexablePages.length + " indexable pages and the custom 404.");

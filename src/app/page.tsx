@@ -1,42 +1,106 @@
 import Link from "next/link";
-import type { Metadata } from "next";
-import { getSiteUrl } from "@/lib/site-url";
-import { ArrowRight, Braces, CheckCircle2, LockKeyhole, Zap } from "lucide-react";
+import { PasteWorkbench } from "@/components/paste-workbench";
 import { ToolDirectory } from "@/components/tool-directory";
+import { pageMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
+import { tools } from "@/lib/tools";
 
-export const metadata: Metadata = { alternates: getSiteUrl() ? { canonical: "/" } : undefined };
+const description = "Paste JSON, a JWT, cron, SQL or a cURL command to detect its format. Preview the result in your browser or open one of 16 free developer tools.";
+const availableTools = tools.filter((tool) => tool.status === "available");
+
+export const metadata = pageMetadata(
+  "/",
+  "DevToolBox — Free Browser-Based Developer Tools",
+  description,
+);
 
 export default function HomePage() {
+  const origin = getSiteUrl();
+  const schema = origin && {
+    "@context": "https://schema.org",
+    "@graph": [
+    { "@type": "WebSite", "@id": new URL("#website", origin).href, name: "DevToolBox", url: origin.href, description },
+    { "@type": "Organization", "@id": new URL("#org", origin).href, name: "DevToolBox", url: origin.href },
+    {
+      "@type": "ItemList", name: "DevToolBox tools",
+      itemListElement: availableTools.map(({ slug, name }, index) => ({
+        "@type": "ListItem", position: index + 1, name, url: new URL("/tools/" + slug, origin).href,
+      })),
+    },
+    ],
+  };
+
   return (
-    <main>
-      <section className="relative isolate overflow-hidden border-b border-line/70">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(91,122,220,.20),transparent_58%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:py-28 lg:grid-cols-[1.1fr_.9fr]">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> A better everyday developer workflow</div>
-            <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-.045em] sm:text-6xl">Your everyday dev tools, <span className="bg-gradient-to-r from-accent to-mint bg-clip-text text-transparent">all in one place.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-muted">Fast, focused utilities that help you format, convert, inspect and build. No account, no clutter — just get the job done.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/tools/json-formatter" className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-[#08101e] transition hover:bg-[#9ab1ff]">Open JSON Formatter <ArrowRight size={17} /></Link>
-              <Link href="#tools" className="inline-flex h-12 items-center rounded-xl border border-line bg-panel px-5 text-sm font-medium text-white transition hover:border-slate-500">Explore all tools</Link>
-            </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted">
-              <span className="flex items-center gap-2"><CheckCircle2 size={14} className="text-mint" /> Free to use</span>
-              <span className="flex items-center gap-2"><LockKeyhole size={14} className="text-mint" /> Browser-first privacy</span>
-              <span className="flex items-center gap-2"><Zap size={14} className="text-mint" /> No signup required</span>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-lg">
-            <div className="absolute -inset-6 rounded-[2rem] bg-accent/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-2xl border border-line bg-[#0b1220] shadow-2xl shadow-black/40">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3"><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" /><span className="h-2.5 w-2.5 rounded-full bg-mint/80" /></div><span className="text-[11px] text-muted">example.json</span><Braces size={16} className="text-accent" /></div>
-              <pre className="overflow-hidden p-6 text-xs leading-7 sm:text-sm"><code><span className="text-muted">{"{"}</span>{"\n"}  <span className="text-[#9ab1ff]">"project"</span>: <span className="text-[#a6e3a1]">"DevToolBox"</span>,{"\n"}  <span className="text-[#9ab1ff]">"fast"</span>: <span className="text-[#fab387]">true</span>,{"\n"}  <span className="text-[#9ab1ff]">"tools"</span>: [{"\n"}    <span className="text-[#a6e3a1]">"format"</span>, <span className="text-[#a6e3a1]">"validate"</span>,{"\n"}    <span className="text-[#a6e3a1]">"convert"</span>{"\n"}  ],{"\n"}  <span className="text-[#9ab1ff]">"madeFor"</span>: <span className="text-[#a6e3a1]">"developers"</span>{"\n"}<span className="text-muted">{"}"}</span></code></pre>
-              <div className="flex items-center justify-between border-t border-line bg-panel/70 px-5 py-3"><span className="text-xs text-mint">✓ Valid JSON</span><span className="text-[11px] text-muted">Pretty-printed in your browser</span></div>
-            </div>
-          </div>
+    <main id="main" tabIndex={-1}>
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />}
+      <div className="hero">
+        <p className="status"><i aria-hidden="true" />{availableTools.length} tools online, no sign-up</p>
+        <h1>Paste anything. Get the right tool.</h1>
+        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. DevToolBox recognises what it is, shows a useful result below, and points you to the full tool when you need more.</p>
+      </div>
+      <PasteWorkbench />
+      <p className="privacy-note detector-privacy">The detector on this page runs entirely in your browser. Nothing you paste here is sent to a server.</p>
+      <ToolDirectory />
+      <section className="block" aria-labelledby="featured-guides">
+        <h2 id="featured-guides">Learn the workflow</h2>
+        <p className="sub">Follow a practical example for a task you’re working on.</p>
+        <ul className="guide-grid">
+          <li><Link href="/blog/what-is-json"><h3>What is JSON?</h3><p>Read, validate and exchange structured data.</p></Link></li>
+          <li><Link href="/blog/cron-expressions"><h3>Understand cron expressions</h3><p>Translate a schedule and check its timezone.</p></Link></li>
+          <li><Link href="/blog"><h3>Browse all developer guides</h3><p>Find examples for formats, conversions and debugging.</p></Link></li>
+        </ul>
+      </section>
+      <section className="block" id="how" aria-labelledby="how-h">
+        <h2 id="how-h">How it works</h2>
+        <p className="sub">The box at the top saves you from hunting through menus when you aren’t sure what a string is.</p>
+        <ol className="steps">
+          <li><h3>Paste</h3><p>Copy something from a log, an API response, a config file or a ticket and paste it into the input box.</p></li>
+          <li><h3>Detect</h3><p>DevToolBox checks the shape of the text, such as braces for JSON, three dot-separated parts for a JWT, or five fields for cron, and shows a quick result.</p></li>
+          <li><h3>Go deeper</h3><p>If you need more, such as repairing broken JSON or inspecting a JWT’s claims, the Open tool button takes you to the full tool for that format.</p></li>
+        </ol>
+      </section>
+
+      <section className="block" aria-labelledby="rec-h">
+        <h2 id="rec-h">What the detector recognises</h2>
+        <p className="sub">Detection is based on the text’s format, so check results before relying on them in production.</p>
+        <div className="tbl" tabIndex={0} role="region" aria-labelledby="rec-h">
+          <table>
+            <thead><tr><th scope="col">Format</th><th scope="col">How it’s spotted</th><th scope="col">Quick result</th><th scope="col">Full tool</th></tr></thead>
+            <tbody>
+              <tr><td>JSON</td><td>Starts with <code>{"{"}</code> or <code>[</code></td><td>Formatted, or the parse error</td><td><Link href="/tools/json-formatter">JSON Formatter</Link></td></tr>
+              <tr><td>JWT</td><td>Three compact token segments</td><td>Header, payload and expiry</td><td><Link href="/tools/jwt-decoder">JWT Decoder</Link></td></tr>
+              <tr><td>cURL</td><td>Starts with <code>curl</code></td><td>Python requests call</td><td><Link href="/tools/curl-to-python">cURL to Python</Link></td></tr>
+              <tr><td>Cron</td><td>Five schedule fields</td><td>Next five runs in UTC</td><td><Link href="/tools/cron-generator">Cron Generator</Link></td></tr>
+              <tr><td>SQL</td><td>Starts with <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>…</td><td>Clauses on separate lines</td><td><Link href="/tools/sql-formatter">SQL Formatter</Link></td></tr>
+              <tr><td>URL</td><td>Starts with <code>http://</code> or <code>https://</code></td><td>Host, path and query parameters</td><td><Link href="/tools/url-encoder">URL Encoder</Link></td></tr>
+              <tr><td>Base64</td><td>Base64 characters that decode to readable text</td><td>Decoded text</td><td><Link href="/tools/base64">Base64 tool</Link></td></tr>
+              <tr><td>UUID, HTML, YAML</td><td>Their standard patterns</td><td>Normalised or converted output</td><td>Linked from the result</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
-      <ToolDirectory />
+
+      <section className="block" id="data" aria-labelledby="data-h">
+        <h2 id="data-h">What happens to your data</h2>
+        <p className="sub">Most of what developers paste into tools like these is sensitive: tokens, customer records, internal URLs. Here is exactly where it goes.</p>
+        <div className="split">
+          <div><h3>Most tools: stays in your browser</h3><p>The detector and almost every tool process text with JavaScript on your device. Nothing is uploaded, logged or stored.</p></div>
+          <div className="warn"><h3>Webhook Inspector: stored for 30 minutes</h3><p>To show you incoming requests, their bodies are kept in a temporary inbox that expires after 30 minutes. Don’t send production secrets to a test URL.</p></div>
+        </div>
+        <p className="privacy-note">Full details are in our <Link href="/privacy">Privacy Policy</Link>.</p>
+      </section>
+
+      <section className="block" id="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Questions</h2>
+        <p className="sub">See the <Link className="text-accent underline" href="/faq">site FAQ</Link> for details about privacy, limits and troubleshooting.</p>
+        <div className="faq">
+          <details><summary>Is DevToolBox free?</summary><p>Yes. Every tool is free and you can use it without an account.</p></details>
+          <details><summary>Is it safe to paste a JWT or API response here?</summary><p>The detector and browser-only tools process input locally. Use a synthetic token or response when sharing a screen or reporting a bug. Webhook Inspector receives test requests on the server.</p></details>
+          <details><summary>Does the JWT decoder verify signatures?</summary><p>The decoder reads the header and claims. Verify the signature and claims separately in the service that accepts the token.</p></details>
+          <details><summary>Why was my text detected as the wrong format?</summary><p>Some formats look alike. A short Base64 string can also be plain text, for example. Open the tool you expected from the list above and paste it there directly.</p></details>
+          <details><summary>Can I suggest a new tool?</summary><p>Yes, please. Send it through the <Link href="/contact">contact page</Link>.</p></details>
+        </div>
+      </section>
     </main>
   );
 }
