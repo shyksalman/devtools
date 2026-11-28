@@ -25,7 +25,7 @@ function scrollToEnd(editor: ReactCodeMirrorRef | null) {
 }
 
 const sample = `{
-  "name": "DevToolBox",
+  "name": "ToolsRivet",
   "description": "Simple tools for developers",
   "version": 1,
   "features": ["format", "validate", "minify"],

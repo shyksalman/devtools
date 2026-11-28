@@ -15,10 +15,10 @@
 }
 
 /* =====================================================================
-   DevToolBox design tokens
+   ToolsRivet design tokens
    Graphite surfaces, white-alpha hairlines, one amber accent.
    Category + syntax colours are muted and only used for small markers.
-   Shared by all DevToolBox pages.
+   Shared by all ToolsRivet pages.
    ===================================================================== */
 .site-shell{
   color-scheme:light;
@@ -27,6 +27,7 @@
   /* borders */
   --border-soft:rgba(15,16,20,.06); --border:rgba(15,16,20,.10); --border-strong:rgba(15,16,20,.18);
   /* text */
+  --rivet-tile:#141C2E; --rivet-ink:#FF8A4C; --rivet-dot:#F6F4EF; --rivet-word:#C2410C;
   --text:#16171A; --text-2:#45474D; --text-3:#696C74;
   /* accent: amber */
   --accent:#94600F; --accent-soft:rgba(148,96,15,.10); --focus:#B07414;
@@ -53,6 +54,7 @@
     color-scheme:dark;
     --bg:#0E0F11; --bg-subtle:#121316; --surface:#151619; --surface-hover:#1B1C20; --surface-active:#212227;
     --border-soft:rgba(255,255,255,.05); --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+    --rivet-tile:#FF8A4C; --rivet-ink:#141C2E; --rivet-dot:#141C2E; --rivet-word:#FF8A4C;
     --text:#EDEDEF; --text-2:#B4B6BC; --text-3:#8A8D94;
     --accent:#E2B262; --accent-soft:rgba(226,178,98,.10); --focus:#E2B262;
     --btn-bg:#EDEDEF; --btn-text:#0E0F11; --btn-hover:#FFFFFF;
@@ -67,6 +69,7 @@
   color-scheme:dark;
   --bg:#0E0F11; --bg-subtle:#121316; --surface:#151619; --surface-hover:#1B1C20; --surface-active:#212227;
   --border-soft:rgba(255,255,255,.05); --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+  --rivet-tile:#FF8A4C; --rivet-ink:#141C2E; --rivet-dot:#141C2E; --rivet-word:#FF8A4C;
   --text:#EDEDEF; --text-2:#B4B6BC; --text-3:#8A8D94;
   --accent:#E2B262; --accent-soft:rgba(226,178,98,.10); --focus:#E2B262;
   --btn-bg:#EDEDEF; --btn-text:#0E0F11; --btn-hover:#FFFFFF;
@@ -98,9 +101,9 @@
   background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);
   box-shadow:inset 0 1px 0 var(--hl-top)}
 .site-shell::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.site-shell .logo{display:flex;align-items:center;gap:10px;font:600 15.5px var(--sans);letter-spacing:-.02em;text-decoration:none}
-.site-shell .logo svg rect{fill:var(--text)}
-.site-shell .logo svg path{stroke:var(--bg)}
+.site-shell .logo{display:flex;align-items:center;gap:10px;font:400 15px var(--mono);letter-spacing:-.04em;text-decoration:none;white-space:nowrap}
+.site-shell .logo .rivet-mark{flex:none}
+.site-shell .logo strong{color:var(--rivet-word);font-weight:700}
 .site-shell .top nav{display:flex;gap:2px;align-items:center}
 .site-shell .top nav a{font-size:14px;font-weight:500;color:var(--text-3);text-decoration:none;padding:7px 11px;border-radius:7px;transition:color .15s var(--ease),background .15s var(--ease)}
 .site-shell .top nav a:hover{color:var(--text);background:var(--surface-hover)}

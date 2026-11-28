@@ -35,7 +35,7 @@ export default async function GuidePage({ params }: Props) {
           "@type": "BlogPosting", headline: guide.title, description: guide.description,
           url: new URL(path, origin).href, mainEntityOfPage: new URL(path, origin).href,
           datePublished: guidePublicationDate, dateModified: guide.updatedOn ?? guidePublicationDate,
-          author: { "@type": "Organization", name: "DevToolBox", url: new URL("/about", origin).href },
+          author: { "@type": "Organization", name: "ToolsRivet", url: new URL("/about", origin).href },
           publisher: { "@id": new URL("#org", origin).href },
         },
       ]} />}
@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: Props) {
         <header className="page-heading">
           <h1>{guide.title}</h1>
           <p className="page-description">{guide.intro}</p>
-          <p className="editorial-byline">DevToolBox · <time dateTime={guidePublicationDate}>{dateLabel(guidePublicationDate)}</time>
+          <p className="editorial-byline">ToolsRivet · <time dateTime={guidePublicationDate}>{dateLabel(guidePublicationDate)}</time>
             {guide.updatedOn && <> · Updated <time dateTime={guide.updatedOn}>{dateLabel(guide.updatedOn)}</time></>}
           </p>
         </header>

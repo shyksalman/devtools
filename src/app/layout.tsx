@@ -6,8 +6,8 @@ import { SiteShell } from "@/components/site-shell";
 
 export const metadata: Metadata = {
   title: {
-    default: "DevToolBox — Simple tools for developers",
-    template: "%s | DevToolBox"
+    default: "ToolsRivet — Simple tools for developers",
+    template: "%s | ToolsRivet"
   },
   description: "Fast, free, privacy-friendly developer utilities. Format JSON, decode tokens, convert data and more.",
   metadataBase: getSiteUrl(),

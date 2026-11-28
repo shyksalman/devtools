@@ -1,6 +1,6 @@
-# DevToolBox
+# ToolsRivet
 
-DevToolBox offers 16 free developer utilities for formatting, converting, generating and inspecting data. Fifteen tools process inputs in the browser. Webhook Inspector accepts test requests on the server and retains them temporarily.
+ToolsRivet offers 16 free developer utilities for formatting, converting, generating and inspecting data. Fifteen tools process inputs in the browser. Webhook Inspector accepts test requests on the server and retains them temporarily.
 
 ## Run locally
 
@@ -41,14 +41,14 @@ Start with tasks developers can finish in one visit. Prioritize search landing p
 | 2 | Scripting and configuration. “Base64URL decode UTF-8”, “URL decode plus sign”, “generate multiple UUID v4”, “cron next run time zone”, “YAML to JSON”, “JSON sample to TypeScript type” | Group encoding and configuration workflows. Demonstrate inputs with Unicode, time zones and nested keys. Publish concise tutorials when a question needs more than the tool page. |
 | 3 | Testing and cleanup. “JavaScript regex named groups”, “format an SQL query”, “format HTML fragment”, “minify CSS”, “inspect a test webhook” | Set dialect and format expectations on each tool. Feature the webhook workflow publicly after verifying external callbacks against the real HTTPS deployment and testing expiry and deletion there. |
 
-[CyberChef](https://github.com/gchq/CyberChef) demonstrates the value of browser-local transforms. [JWT.io](https://www.jwt.io/) makes decoded claims and signature verification separate actions. [curlconverter](https://curlconverter.com/) leads with paste-ready examples. [Crontab.guru](https://crontab.guru/) emphasizes quick schedule editing. [Webhook.site](https://docs.webhook.site/) documents the disposable callback workflow. DevToolBox focuses on short, linked workflows and clear input handling.
+[CyberChef](https://github.com/gchq/CyberChef) demonstrates the value of browser-local transforms. [JWT.io](https://www.jwt.io/) makes decoded claims and signature verification separate actions. [curlconverter](https://curlconverter.com/) leads with paste-ready examples. [Crontab.guru](https://crontab.guru/) emphasizes quick schedule editing. [Webhook.site](https://docs.webhook.site/) documents the disposable callback workflow. ToolsRivet focuses on short, linked workflows and clear input handling.
 
 Before launch, run the browser smoke test, verify the public callback, and submit the populated sitemap. Use search-console page impressions, clicks and real queries to decide which tool pages to improve first. Gather qualitative feedback about failed inputs and missing options without collecting pasted data. Consider monetization after repeat usage and traffic are established. Keep basic tools free and usable without an account.
 
 ## Maintainer
 
 Salman Ahmed · [LinkedIn](https://www.linkedin.com/in/salman-ahmed-software-engineer/) · [Portfolio](https://www.salmanahmed.live)
-# devtoolbox
+# toolsrivet
 # devtools
 # devtools
 

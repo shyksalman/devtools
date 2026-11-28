@@ -20,7 +20,7 @@ const examples = [
 
 async function verify() {
   await fetch(baseUrl, { signal: AbortSignal.timeout(3000) }).then((response) => {
-    assert.ok(response.ok, "Start the DevToolBox app before running the browser smoke test.");
+    assert.ok(response.ok, "Start the ToolsRivet app before running the browser smoke test.");
   });
   const browser = await chromium.launch({ executablePath: process.env.DEVTOOLBOX_CHROMIUM_PATH || undefined });
   try {

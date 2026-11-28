@@ -3,7 +3,7 @@ import { Questions } from "@/components/editorial";
 import { InformationPage } from "@/components/information-page";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("/faq", "DevToolBox FAQ", "Answers about supported browsers, local processing, clipboard permissions, preview detection and temporary webhook inboxes.");
+export const metadata = pageMetadata("/faq", "ToolsRivet FAQ", "Answers about supported browsers, local processing, clipboard permissions, preview detection and temporary webhook inboxes.");
 
 export default function FAQPage() {
   return (

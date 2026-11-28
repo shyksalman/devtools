@@ -2,7 +2,7 @@ import Link from "next/link";
 import { InformationPage } from "@/components/information-page";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("/disclaimer", "Tool and Content Disclaimer", "Understand what DevToolBox outputs can tell you, where independent verification is needed, and the limits of temporary inboxes.");
+export const metadata = pageMetadata("/disclaimer", "Tool and Content Disclaimer", "Understand what ToolsRivet outputs can tell you, where independent verification is needed, and the limits of temporary inboxes.");
 
 export default function DisclaimerPage() {
   return (

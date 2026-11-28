@@ -7,7 +7,7 @@ import { detectInput, detectJson, previewLimit, type Detection } from "@/lib/wor
 import { tools } from "@/lib/tools";
 
 const samples = {
-  JSON: '{"project":"DevToolBox","fast":true,"version":2,"tools":["format","validate","convert"],"owner":null}',
+  JSON: '{"project":"ToolsRivet","fast":true,"version":2,"tools":["format","validate","convert"],"owner":null}',
   JWT: jwtSample,
   cURL: curlSample,
   Cron: "30 9 * * 1-5",

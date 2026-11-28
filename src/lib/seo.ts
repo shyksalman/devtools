@@ -15,7 +15,7 @@ export function pageMetadata(path: string, title: string, description: string, a
   const origin = getSiteUrl();
   const url = origin ? new URL(path, origin).href : undefined;
   const image = origin ? new URL("/social-card", origin).href : undefined;
-  const socialTitle = path === "/" ? title : `${title} | DevToolBox`;
+  const socialTitle = path === "/" ? title : `${title} | ToolsRivet`;
 
   return {
     title: path === "/" ? { absolute: title } : title,
@@ -23,8 +23,8 @@ export function pageMetadata(path: string, title: string, description: string, a
     robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
     alternates: url ? { canonical: url } : undefined,
     openGraph: {
-      ...(article ? { type: "article", ...article } : { type: "website" }), siteName: "DevToolBox", title: socialTitle, description, url,
-      images: image ? [{ url: image, width: 1200, height: 630, alt: "DevToolBox developer utilities" }] : undefined,
+      ...(article ? { type: "article", ...article } : { type: "website" }), siteName: "ToolsRivet", title: socialTitle, description, url,
+      images: image ? [{ url: image, width: 1200, height: 630, alt: "ToolsRivet developer utilities" }] : undefined,
     },
     twitter: {
       card: "summary_large_image", title: socialTitle, description, images: image ? [image] : undefined,

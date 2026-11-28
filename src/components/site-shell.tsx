@@ -2,6 +2,7 @@
 
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { RivetMark } from "./rivet-mark";
 import { Moon, Sun } from "lucide-react";
 import { informationPages, projectUrl } from "@/lib/seo";
 
@@ -42,13 +43,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <a href="#main" className="skip">Skip to content</a>
       <div className="wrap">
         <header className="top">
-          <Link href="/" className="logo" aria-label="DevToolBox home">
-            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-              <rect width="30" height="30" rx="8" />
-              <path d="M11 9.5c-2 0-2.5 1-2.5 2.5v1.2c0 1-.6 1.8-1.5 1.8.9 0 1.5.8 1.5 1.8V18c0 1.5.5 2.5 2.5 2.5M19 9.5c2 0 2.5 1 2.5 2.5v1.2c0 1 .6 1.8 1.5 1.8-.9 0-1.5.8-1.5 1.8V18c0 1.5-.5 2.5-2.5 2.5" fill="none" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            DevToolBox
-          </Link>
+          <BrandLink />
           <nav aria-label="Main">
             <Link href="/#tools">Tools</Link>
             <Link className="hide-sm" href="/#how">How it works</Link>
@@ -62,13 +57,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </header>
         <SiteTheme.Provider value={theme}>{children}</SiteTheme.Provider>
         <footer className="site-footer">
-          <div><Link href="/" className="logo">DevToolBox</Link><p>Free developer tools that run in your browser. © {new Date().getFullYear()} DevToolBox.</p></div>
+          <div><BrandLink /><p>Free developer tools that run in your browser. © {new Date().getFullYear()} ToolsRivet.</p></div>
           <nav aria-label="Popular tools">
             <h2>Popular tools</h2>
             <ul>{popularTools.map(([slug, name]) => <li key={slug}><Link href={`/tools/${slug}`}>{name}</Link></li>)}</ul>
           </nav>
           <nav aria-label="Site">
-            <h2>DevToolBox</h2>
+            <h2>ToolsRivet</h2>
             <ul>
               {informationPages.map(({ path, label }) => <li key={path}><Link href={path}>{label}</Link></li>)}
               <li><Link href="/blog">Developer guides</Link></li>
@@ -78,5 +73,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </footer>
       </div>
     </div>
+  );
+}
+
+function BrandLink() {
+  return (
+    <Link href="/" className="logo" aria-label="ToolsRivet home">
+      <RivetMark />
+      <span>tools<strong>rivet</strong></span>
+    </Link>
   );
 }

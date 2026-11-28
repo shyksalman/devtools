@@ -10,7 +10,7 @@ const availableTools = tools.filter((tool) => tool.status === "available");
 
 export const metadata = pageMetadata(
   "/",
-  "DevToolBox — Free Browser-Based Developer Tools",
+  "ToolsRivet — Free Browser-Based Developer Tools",
   description,
 );
 
@@ -19,10 +19,10 @@ export default function HomePage() {
   const schema = origin && {
     "@context": "https://schema.org",
     "@graph": [
-    { "@type": "WebSite", "@id": new URL("#website", origin).href, name: "DevToolBox", url: origin.href, description },
-    { "@type": "Organization", "@id": new URL("#org", origin).href, name: "DevToolBox", url: origin.href },
+    { "@type": "WebSite", "@id": new URL("#website", origin).href, name: "ToolsRivet", url: origin.href, description },
+    { "@type": "Organization", "@id": new URL("#org", origin).href, name: "ToolsRivet", url: origin.href, logo: new URL("/icon.svg", origin).href },
     {
-      "@type": "ItemList", name: "DevToolBox tools",
+      "@type": "ItemList", name: "ToolsRivet tools",
       itemListElement: availableTools.map(({ slug, name }, index) => ({
         "@type": "ListItem", position: index + 1, name, url: new URL("/tools/" + slug, origin).href,
       })),
@@ -36,7 +36,7 @@ export default function HomePage() {
       <div className="hero">
         <p className="status"><i aria-hidden="true" />{availableTools.length} tools online, no sign-up</p>
         <h1>Paste anything. Get the right tool.</h1>
-        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. DevToolBox recognises what it is, shows a useful result below, and points you to the full tool when you need more.</p>
+        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. ToolsRivet recognises what it is, shows a useful result below, and points you to the full tool when you need more.</p>
       </div>
       <PasteWorkbench />
       <p className="privacy-note detector-privacy">The detector on this page runs entirely in your browser. Nothing you paste here is sent to a server.</p>
@@ -55,7 +55,7 @@ export default function HomePage() {
         <p className="sub">The box at the top saves you from hunting through menus when you aren’t sure what a string is.</p>
         <ol className="steps">
           <li><h3>Paste</h3><p>Copy something from a log, an API response, a config file or a ticket and paste it into the input box.</p></li>
-          <li><h3>Detect</h3><p>DevToolBox checks the shape of the text, such as braces for JSON, three dot-separated parts for a JWT, or five fields for cron, and shows a quick result.</p></li>
+          <li><h3>Detect</h3><p>ToolsRivet checks the shape of the text, such as braces for JSON, three dot-separated parts for a JWT, or five fields for cron, and shows a quick result.</p></li>
           <li><h3>Go deeper</h3><p>If you need more, such as repairing broken JSON or inspecting a JWT’s claims, the Open tool button takes you to the full tool for that format.</p></li>
         </ol>
       </section>
@@ -94,7 +94,7 @@ export default function HomePage() {
         <h2 id="faq-h">Questions</h2>
         <p className="sub">See the <Link className="text-accent underline" href="/faq">site FAQ</Link> for details about privacy, limits and troubleshooting.</p>
         <div className="faq">
-          <details><summary>Is DevToolBox free?</summary><p>Yes. Every tool is free and you can use it without an account.</p></details>
+          <details><summary>Is ToolsRivet free?</summary><p>Yes. Every tool is free and you can use it without an account.</p></details>
           <details><summary>Is it safe to paste a JWT or API response here?</summary><p>The detector and browser-only tools process input locally. Use a synthetic token or response when sharing a screen or reporting a bug. Webhook Inspector receives test requests on the server.</p></details>
           <details><summary>Does the JWT decoder verify signatures?</summary><p>The decoder reads the header and claims. Verify the signature and claims separately in the service that accepts the token.</p></details>
           <details><summary>Why was my text detected as the wrong format?</summary><p>Some formats look alike. A short Base64 string can also be plain text, for example. Open the tool you expected from the list above and paste it there directly.</p></details>

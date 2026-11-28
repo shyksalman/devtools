@@ -5,8 +5,8 @@ import { compareJson, detailLimit, type JsonDifference } from "@/lib/workbench/j
 import { jsonHighlightRanges } from "@/lib/workbench/json-highlight";
 
 const examples = [
-  '{\n  "project": "DevToolBox",\n  "version": 1,\n  "tools": ["format", "validate"],\n  "legacy": true\n}',
-  '{\n  "project": "DevToolBox",\n  "version": 2,\n  "tools": ["format", "validate", "compare"],\n  "privacy": "local"\n}',
+  '{\n  "project": "ToolsRivet",\n  "version": 1,\n  "tools": ["format", "validate"],\n  "legacy": true\n}',
+  '{\n  "project": "ToolsRivet",\n  "version": 2,\n  "tools": ["format", "validate", "compare"],\n  "privacy": "local"\n}',
 ];
 const kinds = ["added", "removed", "changed"] as const;
 const badges = {

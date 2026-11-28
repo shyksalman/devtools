@@ -20,7 +20,7 @@ export const webGuides: DeveloperGuide[] = [
         "Use test values for debugging. A signed JWT payload is typically readable by anyone who has the token. Keep live bearer tokens out of tickets, screenshots and documentation.",
       ] },
     ],
-    faq: [["Does DevToolBox verify signatures?", "The decoder reports signatureVerified as false. It displays the contents and UTC dates so you can inspect them."], ["Why does my expiration date look wrong?", "Check that the issuer supplied seconds, the claim is numeric, and you are comparing dates in the same timezone."]],
+    faq: [["Does ToolsRivet verify signatures?", "The decoder reports signatureVerified as false. It displays the contents and UTC dates so you can inspect them."], ["Why does my expiration date look wrong?", "Check that the issuer supplied seconds, the claim is numeric, and you are comparing dates in the same timezone."]],
     tools: ["jwt-decoder", "base64", "json-formatter"],
     related: ["base64-encoding-decoding", "what-is-json"],
   },
