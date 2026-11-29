@@ -2,8 +2,7 @@ const assert = require("node:assert/strict");
 const { readFileSync, readdirSync } = require("node:fs");
 const { join } = require("node:path");
 
-const siteUrl = process.env.DEVTOOLBOX_SITE_URL;
-assert.ok(siteUrl, "Set DEVTOOLBOX_SITE_URL before building and running the SEO check.");
+const siteUrl = "https://www.toolsrivet.com";
 
 const base = join(".next", "server", "app");
 const read = (path) => readFileSync(join(base, path), "utf8");
@@ -56,12 +55,16 @@ for (const path of indexablePages) {
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(canonical, path + " needs a canonical URL.");
   assert.equal(new URL(canonical).href, absolute(path), path + " needs a self-referencing canonical.");
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+  assert.ok(ogUrl, path + " needs an Open Graph URL.");
+  assert.equal(new URL(ogUrl).href, absolute(path));
   assert.match(html, /<meta name="robots" content="index,\s*follow"/, path + " must allow indexing.");
   assert.ok(html.includes('<meta property="og:title" content="' + title + '"'), path + " needs a page-specific OG title.");
   assert.ok(html.includes('<meta name="twitter:title" content="' + title + '"'), path + " needs a page-specific Twitter title.");
   assert.ok(html.includes('<meta property="og:description" content="' + description + '"'));
   assert.ok(html.includes('<meta name="twitter:description" content="' + description + '"'));
   assert.ok(html.includes('<meta property="og:image" content="' + absolute("/social-card") + '"'));
+  assert.ok(html.includes('<meta name="twitter:image" content="' + absolute("/social-card") + '"'));
   assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
 
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "{}")["@graph"];

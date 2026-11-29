@@ -25,9 +25,9 @@ The workflow tests cover all 16 tools, with valid, malformed and boundary inputs
 
 ## Deploy
 
-Set `DEVTOOLBOX_SITE_URL` to the real public HTTPS origin before building. The value supplies canonical URLs and populates the sitemap. On Vercel, the production domain from `VERCEL_PROJECT_PRODUCTION_URL` is the fallback when system values are exposed. Preview pages return a noindex directive. On localhost, the sitemap and robots file use the local origin when this setting is absent. The app runs on a Next.js Node server. A static export cannot receive webhooks.
+Production canonicals, social URLs, structured data and the sitemap use `https://www.toolsrivet.com`. The optional `DEVTOOLBOX_SITE_URL` setting applies to local development. Local crawl files otherwise use the local origin. Preview pages return a noindex directive. The app runs on a Next.js Node server. A static export cannot receive webhooks.
 
-Run `pnpm test:seo` after building, with the same `DEVTOOLBOX_SITE_URL` in the command environment. It checks the initial HTML, crawlable links, canonical URLs, index directives and sitemap coverage. After deployment, submit `/sitemap.xml` in Google Search Console and use URL Inspection to verify the public pages.
+Run `pnpm test:seo` after building. The Vercel redirect rules send the apex and legacy project alias to the www host. If a redirect is configured in the Vercel domain settings, use a permanent redirect there too. It checks the initial HTML, crawlable links, canonical URLs, index directives and sitemap coverage. After deployment, submit `/sitemap.xml` in Google Search Console and use URL Inspection to verify the public pages.
 
 Webhook Inspector uses process memory, so run it on a single long-lived Node instance. Restarting the process or moving requests to a different instance discards the inbox view. Use an HTTPS deployment for external callbacks. Configure ingress to bound request bodies and request duration, and avoid logging callback URLs, authorization headers or bodies. The app expires inboxes after 30 minutes, enforces a 64 KiB request limit, stores up to 20 requests per inbox and accepts only selected headers into the event record. Send synthetic data.
 

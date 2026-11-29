@@ -2,12 +2,12 @@ import Link from "next/link";
 import { InformationPage } from "@/components/information-page";
 import { pageMetadata, projectUrl } from "@/lib/seo";
 
-export const metadata = pageMetadata("/about", "About ToolsRivet", "Meet the maintainer and learn how ToolsRivet handles developer workflows and tool inputs.");
+export const metadata = pageMetadata("/about", "About ToolsRivet", "Meet the maintainer and learn how ToolsRivet’s free developer tools handle your input.");
 
 export default function AboutPage() {
   return (
     <InformationPage title="About ToolsRivet" path="/about">
-      <p>ToolsRivet is a collection of free browser tools maintained by Salman Ahmed. It helps developers inspect API responses, prepare test fixtures, convert data formats and debug input errors without creating an account.</p>
+      <p>ToolsRivet is a collection of free developer tools maintained by Salman Ahmed. Use them in your browser to inspect API responses, prepare test fixtures, convert data formats and debug input errors without creating an account.</p>
       <section>
         <h2>How the tools work</h2>
         <p>Formatters, converters and generators process input in your browser. Each tool explains the input it supports and includes an example. Webhook Inspector uses a temporary server inbox because it needs to receive HTTP requests from external services.</p>
