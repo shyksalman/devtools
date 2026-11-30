@@ -1,6 +1,29 @@
 import { getSiteUrl } from "@/lib/site-url";
 import { breadcrumbData, StructuredData } from "./editorial";
 
+const featureLists: Partial<Record<string, readonly string[]>> = {
+  "json-to-typescript": [
+    "Generate a TypeScript type from a JSON sample",
+    "Handles nested objects and arrays",
+    "Copy or download the result",
+    "Runs in the browser",
+  ],
+  "curl-to-python": [
+    "Convert a literal cURL command to Python requests code",
+    "Supports headers, literal request data, basic auth, cookies and redirects",
+    "Does not send the request",
+    "Copy or download the code",
+    "Runs in the browser",
+  ],
+  "cron-generator": [
+    "Preview the next five run times of a cron expression",
+    "Presets and custom five-field expressions",
+    "UTC and IANA time zones",
+    "Copy or download the output",
+    "Runs in the browser",
+  ],
+};
+
 export function ToolStructuredData({ slug, name, description }: { slug: string; name: string; description: string }) {
   const origin = getSiteUrl();
   if (!origin) return null;
@@ -12,6 +35,7 @@ export function ToolStructuredData({ slug, name, description }: { slug: string; 
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      ...(featureLists[slug] && { featureList: featureLists[slug] }),
       ...(slug === "json-validator" && {
         featureList: [
           "Check JSON syntax",

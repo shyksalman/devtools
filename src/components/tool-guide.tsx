@@ -19,10 +19,18 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
   const articles = guides.filter((guide) => guide.tools.includes(slug)).slice(0, 4)
     .map((guide) => isFormatter && guide.slug === "uuid-in-python" ? getGuide("json-vs-yaml")! : guide)
     .map((guide) => ({ href: guidePath(guide.slug), label: guide.title }));
+  const extraArticle = guide.extraGuide && getGuide(guide.extraGuide);
+  if (extraArticle) articles.push({ href: guidePath(extraArticle.slug), label: extraArticle.title });
 
   return (
     <div className="editorial-flow mt-10 max-w-3xl border-t border-line pt-8">
       <section><h2>What this tool does</h2><p>{recipe.purpose}</p></section>
+      {guide.explanation && (
+        <section>
+          <h2>{guide.explanation.title}</h2>
+          <p>{guide.explanation.text}</p>
+        </section>
+      )}
       {slug === "json-validator" && (
         <section>
           <h2>What does a JSON validator check?</h2>
@@ -45,6 +53,11 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
       <section>
         <h2>How to use it</h2>
         <ol className="list-decimal space-y-2 pl-6">{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        {guide.usageLink && (
+          <p className="mt-2">
+            {guide.usageLink.before}<Link className="text-accent underline" href={guide.usageLink.href}>{guide.usageLink.label}</Link>{guide.usageLink.after}
+          </p>
+        )}
         {isFormatter && <p className="mt-2">To see what changed between two versions, use the <Link className="text-accent underline" href="/tools/json-comparer">JSON diff tool</Link>.</p>}
         {isComparer && <p className="mt-2">If either side is minified, run it through the <Link className="text-accent underline" href="/tools/json-formatter">JSON Formatter</Link> first, and check each side with the <Link className="text-accent underline" href="/tools/json-validator">JSON Validator</Link> if you get a parse error.</p>}
       </section>

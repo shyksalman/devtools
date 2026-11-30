@@ -1,4 +1,7 @@
 type ToolGuide = {
+  explanation?: { title: string; text: string };
+  usageLink?: { before: string; label: string; href: string; after: string };
+  extraGuide?: string;
   example: string;
   pitfalls: string;
   faq: [question: string, answer: string][];
@@ -82,27 +85,55 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   "cron-generator": {
+    explanation: {
+      title: "The five cron fields",
+      text: "A standard cron expression has five fields, in this order: minute, hour, day of month, month and day of week. For example, 0 9 * * MON-FRI means minute 0 of hour 9 on every weekday. A star matches every value in that field.",
+    },
     example: 'Preview 0 9 * * MON-FRI with UTC selected. The five fields describe minute zero, hour nine, any day of the month, any month and weekdays Monday through Friday. The tool shows the next five runs. Switch the timezone to America/New_York and compare what 9 a.m. means in that zone. For a job scheduled around daylight saving changes, check the upcoming dates and check the behavior of the scheduler you deploy to. Keep the expression and timezone together in runbooks so another operator can reproduce the intended schedule.',
     pitfalls: 'Some systems accept a sixth seconds field, aliases such as @daily or special characters defined by a different scheduler. Enter five fields here. Check how your production scheduler combines the day-of-month and day-of-week fields when both are restricted. Seasonal clock shifts can skip a local time or make it occur twice. Check the date and timezone together when comparing the preview with a production log. To compare two candidate schedules, preview each with the same timezone. Read the minutes and hours together. For example, a step in the minute field repeats inside each hour rather than creating an arbitrary interval from the previous run.',
     faq: [
       ['How do I preview every 15 minutes?', 'Use */15 * * * *. It matches minute 0, 15, 30 and 45 in each hour. Pick the timezone your scheduler uses to compare the output against its logs.'],
       ['Does this tool create or run a scheduled job?', 'It previews upcoming matches. Configure the expression, timezone, command and execution environment in your actual scheduler. Check that scheduler’s first recorded run after deploying the configuration.'],
+      ['How do I run a cron job every weekday at 9 AM?', 'Use 0 9 * * MON-FRI, then pick the time zone your scheduler uses and preview the next runs to confirm the local time.'],
+      ['What does */5 * * * * mean?', 'It matches every fifth minute of every hour: minutes 0, 5, 10 and so on up to 55.'],
+      ['Does this support seconds, @daily or Quartz expressions?', 'The preview requires five fields. It rejects a seconds field, aliases such as @daily, and Quartz syntax that uses ? or #. Some extensions, such as L in a five-field expression, are accepted. Check the syntax your scheduler uses before deploying.'],
+      ['How do time zones and daylight saving affect a schedule?', 'The same expression runs at different absolute times in different zones, and clock changes can skip a local time or repeat it. Preview with the zone your scheduler uses and check its behavior around the change.'],
     ],
   },
   "curl-to-python": {
+    explanation: {
+      title: "Conversion doesn’t send the request",
+      text: "This tool translates the command into Python code and does not execute anything. A request is made only when you run the generated Python yourself, so review the URL, headers and any credentials first.",
+    },
+    usageLink: { before: "To check a JSON request body first, use the ", label: "JSON Formatter", href: "/tools/json-formatter", after: "." },
     example: 'Load the example request to example.com and convert it. Review the generated requests call. The URL, Accept header and JSON body should all be visible. When porting a browser request, start from a small request you can understand and remove sensitive headers and cookies before using an example in documentation. Inspect the generated timeout and any redirect option before running it in your own Python environment. Conversion is a text operation. Running the generated Python sends a real request to the address in the code.',
     pitfalls: 'The converter accepts literal arguments. Variables such as $TOKEN, substitutions that call other programs and arguments that load a local file depend on the shell or filesystem. Replace them with harmless test literals when building an example, then wire environment variables or file reads into your Python code explicitly. Multipart uploads and unsupported cURL options need a hand-written requests call. Make sure the generated request retains the content type your endpoint expects. For a request you plan to keep as a fixture, replace private hostnames and credentials with demonstration values before committing it. If the service expects raw bytes, compare the original request body with the body the Python client sends.',
     faq: [
       ['Can I use a command copied from a browser?', 'Use the browser option that exports cURL with POSIX-style quoting. Check for cookies, authorization headers and other sensitive values before sharing either the command or its Python output.'],
       ['What should I verify before running the generated snippet?', 'Check the target URL, method, headers, body, redirect behavior and timeout. Read the response and handle errors in your application before relying on the snippet in a recurring job.'],
+      ['Does this send my request?', 'No. Conversion is a text operation. The request is sent only if you run the generated Python code.'],
+      ['Which cURL options are supported?', 'One HTTP(S) URL, headers, literal request data, basic authentication, cookies and redirects. Shell variables, substitutions, local files, multipart forms and unsupported flags produce errors.'],
+      ['Why does my command fail to convert?', 'The converter accepts literal arguments only. Replace variables such as $TOKEN and command substitutions with test values, and write multipart uploads or file reads by hand in your Python code.'],
+      ['Is my cURL command uploaded anywhere?', 'No. It is processed in your browser and stays on your device.'],
+      ['Why does the generated code set allow_redirects to False?', 'cURL does not follow redirects unless you pass -L or --location, so the generated code mirrors that. Add -L to your command if you want redirects followed.'],
     ],
   },
   "json-to-typescript": {
+    explanation: {
+      title: "Type alias or interface?",
+      text: "The output is an exported type alias. For plain object shapes a type alias and an interface behave almost identically, so you can rewrite it as an interface if that is your codebase’s style. The type reflects only the sample you paste, so compare several real responses before relying on it.",
+    },
+    usageLink: { before: "If the sample won’t parse, check it with the ", label: "JSON Validator", href: "/tools/json-validator", after: " first." },
+    extraGuide: "what-is-json",
     example: 'Convert {"id":1,"label":"demo","tags":["api","test"],"metadata":null}. The output describes id as a number, label as a string, tags as an array of strings and metadata as null. Copy the Root type into a TypeScript file and rename it to match your domain, such as ItemResponse. If production examples show metadata as an object as well, update that property to describe both possibilities. Compare several representative payloads before committing a type generated from just one response.',
-    pitfalls: 'An empty array has no elements to infer from and becomes unknown[]. A missing property in the input is absent from the output, while a property explicitly set to null gets the null type. Mark keys optional when API documentation says they may be omitted. Review mixed arrays and decide whether the union describes real variation or an upstream data issue. Preserve property spelling if the TypeScript type represents the network format. If your API represents several variants with a shared discriminator, generate a draft for each variant separately. Then use the discriminator to describe the union explicitly so code can narrow the type when it reads that field.',
+    pitfalls: 'An empty array has no elements to infer from and becomes Array<unknown>. A missing property in the input is absent from the output, while a property explicitly set to null gets the null type. Mark keys optional when API documentation says they may be omitted. Review mixed arrays and decide whether the union describes real variation or an upstream data issue. Preserve property spelling if the TypeScript type represents the network format. If your API represents several variants with a shared discriminator, generate a draft for each variant separately. Then use the discriminator to describe the union explicitly so code can narrow the type when it reads that field.',
     faq: [
       ['Does a generated type validate incoming data at runtime?', 'TypeScript types help the compiler check your source. Data that arrives over the network still needs runtime validation when correctness depends on its shape. Use the API contract and a runtime parser where appropriate.'],
       ['Why are property names quoted?', 'Quoted property names also cover valid JSON keys such as user-id or display name, which cannot be written as ordinary TypeScript identifiers. The resulting type preserves those names so property access matches the source data.'],
+      ['How are empty arrays and null handled?', 'An empty array has nothing to infer from and becomes Array<unknown>. A property set to null gets the null type, and a property missing from the sample is absent from the output.'],
+      ['Does it mark properties as optional?', 'No. It describes only what appears in your sample. Mark keys optional by hand when your API documentation says they can be omitted.'],
+      ['Can I get an interface instead of a type?', 'The tool generates a type alias. For object shapes, replace “export type Root = {” with “export interface Root {”.'],
+      ['Is my JSON uploaded anywhere?', 'No. The text is processed in your browser and stays on your device.'],
     ],
   },
   "yaml-to-json": {
