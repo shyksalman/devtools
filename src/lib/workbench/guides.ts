@@ -26,7 +26,11 @@ export const toolGuides: Record<string, ToolGuide> = {
     pitfalls: 'Object property order and formatting whitespace do not count as changes. Array elements are compared at their indexes. Inserting an item at the beginning of a list can make later elements appear changed even if their identifiers still match. A string such as "2" differs from the number 2, even when the same characters appear in both displays. When reviewing an array of records with stable IDs, consider sorting both sets consistently before comparing if position is irrelevant to your application. For a type migration, compare a small document with just one nested field before reviewing a production-sized fixture. Confirm how a field moving from missing to null appears, since downstream clients can interpret those cases differently.',
     faq: [
       ['What does /items/0/name mean?', 'It is a JSON Pointer. Open items, select its first element, then read name. In a pointer segment, ~1 encodes a slash inside the key and ~0 encodes a literal tilde.'],
-      ['How are whole objects counted?', 'An object added or removed as a whole counts once at its own path. For example, a new settings object containing five properties is one addition at /settings. Expand or inspect the value to review everything inside that object.'],
+      ['How are whole objects counted?', 'An object added or removed as a whole counts once at its own path. For example, a new settings object containing five properties is one addition at /settings. Inspect the displayed value to review the object.'],
+      ['Does key order matter when comparing JSON?', 'No. Object keys in any order are treated as the same. Array order does matter, because array items are compared by position.'],
+      ['Why does inserting one array item show many changes?', 'Items are matched by index, so an insert at the start shifts everything after it. Sort both arrays by a stable key (such as id) first, then compare.'],
+      ['What is the difference between a JSON diff and a text diff?', 'A text diff compares lines of text. A JSON diff compares parsed values, so whitespace and key order don’t create false changes.'],
+      ['Is my JSON uploaded anywhere?', 'No. Both documents are processed in your browser and stay on your device.'],
     ],
   },
   "jwt-decoder": {

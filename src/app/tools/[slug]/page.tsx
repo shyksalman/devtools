@@ -31,7 +31,7 @@ export default async function ToolPage({ params }: Props) {
   return (
     <main id="main" tabIndex={-1} className="inner-page">
       <ToolStructuredData slug={slug} name={content.title} description={content.description} />
-      <ToolHeading title={content.title} description={content.description} usesServer={isWebhook} />
+      <ToolHeading title={content.title} description={content.intro ?? content.description} usesServer={isWebhook} showPrivacyNote={slug !== "json-comparer"} />
       {isWebhook ? <WebhookInspector /> : slug === "json-comparer" ? <JsonComparer /> : <ToolWorkbench key={slug} slug={slug} content={{ inputLabel: content.inputLabel, action: content.action, sample: content.sample, extension: content.extension }} />}
       <ToolGuide slug={slug} limits={content.limits} related={content.related} />
     </main>

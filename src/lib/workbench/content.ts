@@ -4,6 +4,7 @@ export type ToolContent = {
   title: string;
   searchTitle?: string;
   description: string;
+  intro?: string;
   inputLabel: string;
   action: string;
   sample: string;
@@ -23,8 +24,10 @@ export const toolContent: Record<string, ToolContent> = {
     related: ["json-formatter", "json-comparer", "yaml-to-json"],
   },
   "json-comparer": {
-    title: "JSON Comparer and Diff Tool",
-    description: "Compare two JSON documents and inspect highlighted additions, removals and changes with before and after values.",
+    title: "JSON Diff and Compare Tool",
+    searchTitle: "JSON Diff & Compare Tool Online",
+    description: "Paste two JSON documents and see added, removed and changed values by JSON Pointer path. Ignores key order and whitespace. Runs in your browser.",
+    intro: "Paste an original and an updated JSON document to see exactly what changed: which values were added, removed or modified, listed by JSON Pointer path with before and after values. Object key order and whitespace are ignored, so reformatting doesn’t show up as a change. Everything runs in your browser.",
     inputLabel: "", action: "", sample: "",
     usage: "Paste your original JSON on the left and the updated JSON on the right. Select Compare JSON to highlight differences in both documents, then filter by added, removed or changed. Result paths use JSON Pointer. For example, /items/0/name refers to the first item’s name.",
     limits: "Object key order and whitespace are ignored. Array items are compared by position, so reordering an array may show multiple changes. An entirely added or removed object counts once at its path.",

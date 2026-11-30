@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-export function ToolHeading({ title, description, usesServer = false }: {
+export function ToolHeading({ title, description, usesServer = false, showPrivacyNote = true }: {
   title: string;
   description: string;
   usesServer?: boolean;
+  showPrivacyNote?: boolean;
 }) {
   return (
     <header className="page-heading">
@@ -14,9 +15,9 @@ export function ToolHeading({ title, description, usesServer = false }: {
       </nav>
       <h1>{title}</h1>
       <p className="page-description">{description}</p>
-      <p className={usesServer ? "tool-note server" : "tool-note"}>
+      {showPrivacyNote && <p className={usesServer ? "tool-note server" : "tool-note"}>
         {usesServer ? "Test requests are stored for up to 30 minutes. Use synthetic data." : "Runs in your browser. Your input stays on this device."}
-      </p>
+      </p>}
     </header>
   );
 }

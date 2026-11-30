@@ -12,6 +12,15 @@ export function ToolStructuredData({ slug, name, description }: { slug: string; 
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      ...(slug === "json-comparer" && {
+        featureList: [
+          "Compare two JSON documents",
+          "Filter by added, removed or changed values",
+          "Results shown as JSON Pointer paths with before and after values",
+          "Ignores object key order and whitespace",
+          "Runs in the browser",
+        ],
+      }),
     },
     breadcrumbData(origin, [{ href: "/#tools", label: "All tools" }, { href, label: name }]),
   ]} />;

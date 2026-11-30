@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CodeExample, Questions, RelatedLinks } from "@/components/editorial";
 import { guides, guidePath } from "@/lib/guides";
 import { tools } from "@/lib/tools";
@@ -7,17 +8,29 @@ import { toolRecipes } from "@/lib/workbench/recipes";
 export function ToolGuide({ slug, limits, related }: { slug: string; limits: string; related: readonly string[] }) {
   const guide = toolGuides[slug];
   const recipe = toolRecipes[slug];
-  const relatedTools = related.map((slug) => ({ href: "/tools/" + slug, label: tools.find((tool) => tool.slug === slug)!.name }));
+  const isComparer = slug === "json-comparer";
+  const linksToComparer = slug === "json-formatter" || slug === "json-validator";
+  const relatedTools = related.map((relatedSlug) => ({
+    href: "/tools/" + relatedSlug,
+    label: linksToComparer && relatedSlug === "json-comparer" ? "JSON diff tool" : tools.find((tool) => tool.slug === relatedSlug)!.name,
+  }));
   const articles = guides.filter((guide) => guide.tools.includes(slug)).slice(0, 4)
     .map((guide) => ({ href: guidePath(guide.slug), label: guide.title }));
 
   return (
     <div className="editorial-flow mt-10 max-w-3xl border-t border-line pt-8">
       <section><h2>What this tool does</h2><p>{recipe.purpose}</p></section>
+      {isComparer && (
+        <section>
+          <h2>JSON diff vs. a plain text diff</h2>
+          <p>A text diff compares lines, so reindenting a file or reordering object keys marks nearly everything as changed. This tool parses both documents first and compares values, so only real data changes appear. The trade-off is arrays: items are compared by position, so inserting one item at the start shifts every later index. Sort both arrays by a stable key before comparing if their order isn’t meaningful.</p>
+        </section>
+      )}
       <section><h2>When to use it</h2><p>{recipe.why}</p></section>
       <section>
         <h2>How to use it</h2>
         <ol className="list-decimal space-y-2 pl-6">{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        {isComparer && <p className="mt-2">If either side is minified, run it through the <Link className="text-accent underline" href="/tools/json-formatter">JSON Formatter</Link> first, and check each side with the <Link className="text-accent underline" href="/tools/json-validator">JSON Validator</Link> if you get a parse error.</p>}
       </section>
       <section>
         <h2>Worked example</h2><p>{guide.example}</p>
