@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonComparer } from "@/components/json-comparer";
 import { ToolWorkbench } from "@/components/tool-workbench";
@@ -27,13 +28,16 @@ export default async function ToolPage({ params }: Props) {
   const content = Object.hasOwn(toolContent, slug) ? toolContent[slug] : undefined;
   if (!content) notFound();
   const isWebhook = slug === "webhook-inspector";
+  const limits = slug === "json-validator" ? (
+    <>{content.limits} For trailing commas, use <Link className="text-accent underline" href="/tools/json-formatter">Correct JSON in the JSON Formatter</Link>.</>
+  ) : content.limits;
 
   return (
     <main id="main" tabIndex={-1} className="inner-page">
       <ToolStructuredData slug={slug} name={content.title} description={content.description} />
-      <ToolHeading title={content.title} description={content.intro ?? content.description} usesServer={isWebhook} showPrivacyNote={slug !== "json-comparer"} />
+      <ToolHeading title={content.title} description={content.intro ?? content.description} usesServer={isWebhook} showPrivacyNote={!content.intro} />
       {isWebhook ? <WebhookInspector /> : slug === "json-comparer" ? <JsonComparer /> : <ToolWorkbench key={slug} slug={slug} content={{ inputLabel: content.inputLabel, action: content.action, sample: content.sample, extension: content.extension }} />}
-      <ToolGuide slug={slug} limits={content.limits} related={content.related} />
+      <ToolGuide slug={slug} limits={limits} related={content.related} />
     </main>
   );
 }

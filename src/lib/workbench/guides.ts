@@ -23,6 +23,10 @@ export const toolGuides: Record<string, ToolGuide> = {
     faq: [
       ['Can an API reject a payload that passes?', 'Yes. The validator checks JSON syntax. The receiving API may still require specific properties, reject extra fields or expect a different type for a value such as items. Check its schema or error response for those details.'],
       ['Is null valid JSON?', 'Yes. JSON allows null, booleans, numbers and strings at the top level as well as objects and arrays. An API can still restrict the top-level type to an object or array.'],
+      ['Why do I get "Unexpected token" when I validate JSON?', 'The parser found a character the JSON grammar doesn’t allow at that point. Common causes are a trailing comma, single quotes, unquoted property names, a comment, or two values pasted together. Look at the token just before where the error points, because the mistake is often one character earlier.'],
+      ['What does "Root type: string" mean?', 'The whole input is a single JSON string, not an object or array. This often means the data was serialized twice, so the quotes and backslashes you see are part of the string. If the string contains an encoded JSON object, parse its contents once more to get the object.'],
+      ['Is a JSON validator the same as a JSON Schema validator?', 'No. This tool checks syntax. A schema validator checks structure, required fields and value types against a schema you provide.'],
+      ['Is my JSON uploaded anywhere?', 'No. The text is processed in your browser and stays on your device.'],
     ],
   },
   "json-comparer": {

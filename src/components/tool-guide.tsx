@@ -1,11 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CodeExample, Questions, RelatedLinks } from "@/components/editorial";
 import { getGuide, guides, guidePath } from "@/lib/guides";
 import { tools } from "@/lib/tools";
 import { toolGuides } from "@/lib/workbench/guides";
 import { toolRecipes } from "@/lib/workbench/recipes";
 
-export function ToolGuide({ slug, limits, related }: { slug: string; limits: string; related: readonly string[] }) {
+export function ToolGuide({ slug, limits, related }: { slug: string; limits: ReactNode; related: readonly string[] }) {
   const guide = toolGuides[slug];
   const recipe = toolRecipes[slug];
   const isComparer = slug === "json-comparer";
@@ -22,6 +23,12 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: str
   return (
     <div className="editorial-flow mt-10 max-w-3xl border-t border-line pt-8">
       <section><h2>What this tool does</h2><p>{recipe.purpose}</p></section>
+      {slug === "json-validator" && (
+        <section>
+          <h2>What does a JSON validator check?</h2>
+          <p>It checks syntax only: one complete value, double quotes around keys and strings, no trailing commas, and no comments. It does not check your data against a schema, so an API can still reject a payload that passes here if it needs different properties or types. When the root type comes back as string for a document you expected to be an object, the payload was probably serialized twice.</p>
+        </section>
+      )}
       {isFormatter && (
         <section>
           <h2>Formatter, beautifier and pretty print: what’s the difference?</h2>

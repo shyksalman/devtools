@@ -12,6 +12,15 @@ export function ToolStructuredData({ slug, name, description }: { slug: string; 
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      ...(slug === "json-validator" && {
+        featureList: [
+          "Check JSON syntax",
+          "Report the root type of valid JSON",
+          "Show the parser's error message for invalid JSON",
+          "Copy or download the output",
+          "Runs in the browser",
+        ],
+      }),
       ...(slug === "json-formatter" && {
         featureList: [
           "Format and beautify JSON",
