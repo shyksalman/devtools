@@ -12,6 +12,15 @@ export function ToolStructuredData({ slug, name, description }: { slug: string; 
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      ...(slug === "json-formatter" && {
+        featureList: [
+          "Format and beautify JSON",
+          "Minify JSON",
+          "Remove trailing commas with Correct JSON",
+          "Copy or download the result",
+          "Runs in the browser",
+        ],
+      }),
       ...(slug === "json-comparer" && {
         featureList: [
           "Compare two JSON documents",

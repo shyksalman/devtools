@@ -11,6 +11,10 @@ export const toolGuides: Record<string, ToolGuide> = {
     faq: [
       ['Can I format an array or a single value?', 'Yes. Arrays and standalone JSON values such as true or null are valid. A file containing several independent JSON values on separate lines needs to be split into individual inputs first.'],
       ['When should I use the JSON Validator?', 'Use it when you want to check whether the original text parses. Keep the formatter for changing whitespace or correcting trailing commas. When an API rejects valid JSON, compare the field names and types with the endpoint’s schema before changing the indentation.'],
+      ['How do I fix a trailing comma in JSON?', 'A trailing comma after the last item in an object or array makes the JSON invalid. Choose Correct JSON to remove it, then check the output before replacing your file.'],
+      ['Does Correct JSON fix single quotes or comments?', 'No. It handles trailing commas only. JSON requires double quotes around keys and strings and doesn’t allow comments, so those errors need to be fixed by hand.'],
+      ['What is the difference between formatting and minifying JSON?', 'Formatting adds indentation and line breaks so it’s easy to read. Minifying removes them to make the text compact. The data is the same either way.'],
+      ['Is my JSON uploaded anywhere?', 'No. The text is processed in your browser and stays on your device.'],
     ],
   },
   "json-validator": {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CodeExample, Questions, RelatedLinks } from "@/components/editorial";
-import { guides, guidePath } from "@/lib/guides";
+import { getGuide, guides, guidePath } from "@/lib/guides";
 import { tools } from "@/lib/tools";
 import { toolGuides } from "@/lib/workbench/guides";
 import { toolRecipes } from "@/lib/workbench/recipes";
@@ -9,17 +9,25 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: str
   const guide = toolGuides[slug];
   const recipe = toolRecipes[slug];
   const isComparer = slug === "json-comparer";
-  const linksToComparer = slug === "json-formatter" || slug === "json-validator";
+  const isFormatter = slug === "json-formatter";
+  const linksToComparer = isFormatter || slug === "json-validator";
   const relatedTools = related.map((relatedSlug) => ({
     href: "/tools/" + relatedSlug,
     label: linksToComparer && relatedSlug === "json-comparer" ? "JSON diff tool" : tools.find((tool) => tool.slug === relatedSlug)!.name,
   }));
   const articles = guides.filter((guide) => guide.tools.includes(slug)).slice(0, 4)
+    .map((guide) => isFormatter && guide.slug === "uuid-in-python" ? getGuide("json-vs-yaml")! : guide)
     .map((guide) => ({ href: guidePath(guide.slug), label: guide.title }));
 
   return (
     <div className="editorial-flow mt-10 max-w-3xl border-t border-line pt-8">
       <section><h2>What this tool does</h2><p>{recipe.purpose}</p></section>
+      {isFormatter && (
+        <section>
+          <h2>Formatter, beautifier and pretty print: what’s the difference?</h2>
+          <p>For JSON, these terms mean the same thing: reindenting parsed data so people can read it. Minify does the opposite and removes the whitespace. Formatting is meant to change only whitespace, but because the text is parsed first, integers beyond JavaScript’s safe range can lose digits, so keep long identifiers as strings.</p>
+        </section>
+      )}
       {isComparer && (
         <section>
           <h2>JSON diff vs. a plain text diff</h2>
@@ -30,6 +38,7 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: str
       <section>
         <h2>How to use it</h2>
         <ol className="list-decimal space-y-2 pl-6">{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        {isFormatter && <p className="mt-2">To see what changed between two versions, use the <Link className="text-accent underline" href="/tools/json-comparer">JSON diff tool</Link>.</p>}
         {isComparer && <p className="mt-2">If either side is minified, run it through the <Link className="text-accent underline" href="/tools/json-formatter">JSON Formatter</Link> first, and check each side with the <Link className="text-accent underline" href="/tools/json-validator">JSON Validator</Link> if you get a parse error.</p>}
       </section>
       <section>
