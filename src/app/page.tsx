@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { PasteWorkbench } from "@/components/paste-workbench";
-import { ToolDirectory } from "@/components/tool-directory";
-import { pageMetadata } from "@/lib/seo";
+import { ToolDirectory, type ToolCardCopy } from "@/components/tool-directory";
+import { pageMetadata, projectUrl } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 import { tools } from "@/lib/tools";
 
-const description = "Paste JSON, a JWT, cron, SQL or a cURL command to detect its format. Preview the result in your browser or open one of 16 free developer tools.";
 const availableTools = tools.filter((tool) => tool.status === "available");
+const toolCount = availableTools.length;
+const description = `${toolCount} free developer tools, most running in your browser: JSON formatter, validator and diff, JWT decoder, cron generator, regex tester and more. No sign-up.`;
+const toolCardCopy: ToolCardCopy = {
+  "json-formatter": { description: "Format, beautify and minify JSON." },
+  "json-comparer": { name: "JSON Diff & Compare" },
+};
 
 export const metadata = pageMetadata(
   "/",
@@ -20,11 +25,15 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@graph": [
     { "@type": "WebSite", "@id": new URL("#website", origin).href, name: "ToolsRivet", url: origin.href, description },
-    { "@type": "Organization", "@id": new URL("#org", origin).href, name: "ToolsRivet", url: origin.href, logo: new URL("/icon.svg", origin).href },
+    {
+      "@type": "Organization", "@id": new URL("#org", origin).href, name: "ToolsRivet",
+      url: origin.href, logo: new URL("/icon.svg", origin).href,
+      alternateName: ["Tools Rivet"], sameAs: [projectUrl],
+    },
     {
       "@type": "ItemList", name: "ToolsRivet tools",
       itemListElement: availableTools.map(({ slug, name }, index) => ({
-        "@type": "ListItem", position: index + 1, name, url: new URL("/tools/" + slug, origin).href,
+        "@type": "ListItem", position: index + 1, name: toolCardCopy[slug]?.name ?? name, url: new URL("/tools/" + slug, origin).href,
       })),
     },
     ],
@@ -34,13 +43,13 @@ export default function HomePage() {
     <main id="main" tabIndex={-1}>
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />}
       <div className="hero">
-        <p className="status"><i aria-hidden="true" />{availableTools.length} tools online, no sign-up</p>
-        <h1>Paste anything. Get the right tool.</h1>
-        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. ToolsRivet recognises what it is, shows a useful result below, and points you to the full tool when you need more.</p>
+        <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>
+        <h1>Paste anything. Get the right developer tool.</h1>
+        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. ToolsRivet recognises what it is, shows a useful result below, and points you to the full tool when you need more. ToolsRivet is a set of {toolCount} free online developer tools, from a JSON formatter and validator to a JWT decoder, cron generator and regex tester, with most running in your browser.</p>
       </div>
       <PasteWorkbench />
       <p className="privacy-note detector-privacy">The detector on this page runs entirely in your browser. Nothing you paste here is sent to a server.</p>
-      <ToolDirectory />
+      <ToolDirectory cardCopy={toolCardCopy} />
       <section className="block" aria-labelledby="featured-guides">
         <h2 id="featured-guides">Learn the workflow</h2>
         <p className="sub">Follow a practical example for a task you’re working on.</p>
@@ -56,7 +65,7 @@ export default function HomePage() {
         <ol className="steps">
           <li><h3>Paste</h3><p>Copy something from a log, an API response, a config file or a ticket and paste it into the input box.</p></li>
           <li><h3>Detect</h3><p>ToolsRivet checks the shape of the text, such as braces for JSON, three dot-separated parts for a JWT, or five fields for cron, and shows a quick result.</p></li>
-          <li><h3>Go deeper</h3><p>If you need more, such as repairing broken JSON or inspecting a JWT’s claims, the Open tool button takes you to the full tool for that format.</p></li>
+          <li><h3>Go deeper</h3><p>If you need more, such as removing trailing commas from JSON or inspecting a JWT’s claims, the Open tool button takes you to the full tool for that format.</p></li>
         </ol>
       </section>
 

@@ -45,7 +45,7 @@ async function verify() {
       "0px",
       "The global stylesheet must be applied.",
     );
-    await page.getByRole("heading", { name: "Paste anything. Get the right tool." }).waitFor();
+    await page.getByRole("heading", { name: "Paste anything. Get the right developer tool." }).waitFor();
     assert.equal(await page.evaluate(async () => (await document.fonts.load('500 16px Geist')).length), 1);
     const bench = page.getByRole("region", { name: "Paste and detect" });
     const result = bench.getByRole("region", { name: "Result" });

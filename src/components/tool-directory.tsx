@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { tools, type ToolCategory } from "@/lib/tools";
+import { tools, type Tool, type ToolCategory } from "@/lib/tools";
+
+export type ToolCardCopy = Partial<Record<string, Partial<Pick<Tool, "name" | "description">>>>;
 
 const categoryColors: Record<ToolCategory, string> = {
   JSON: "--c-json", Security: "--c-sec", Encoding: "--c-enc",
@@ -23,14 +25,15 @@ function categoryStyle(category: ToolCategory): CSSProperties {
   return { "--c": `var(${categoryColors[category]})` } as CSSProperties;
 }
 
-export function ToolDirectory() {
+export function ToolDirectory({ cardCopy }: { cardCopy: ToolCardCopy }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<ToolCategory | "All">("All");
   const search = useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
   const filtered = availableTools.filter((tool) =>
     (category === "All" || tool.category === category) &&
-    `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(term),
+    [tool.name, tool.description, tool.category, cardCopy[tool.slug]?.name, cardCopy[tool.slug]?.description]
+      .join(" ").toLowerCase().includes(term),
   );
 
   useEffect(() => {
@@ -78,8 +81,8 @@ export function ToolDirectory() {
                   <li key={tool.slug}>
                     <Link href={`/tools/${tool.slug}`}>
                       <span className="glyph" aria-hidden="true">{glyphs[tool.slug]}</span>
-                      <strong>{tool.name}</strong>
-                      <span>{tool.description}{tool.slug === "webhook-inspector" && <><br /><span className="flag">Stores requests on our server for 30 minutes</span></>}</span>
+                      <strong>{cardCopy[tool.slug]?.name ?? tool.name}</strong>
+                      <span>{cardCopy[tool.slug]?.description ?? tool.description}{tool.slug === "webhook-inspector" && <><br /><span className="flag">Stores requests on our server for 30 minutes</span></>}</span>
                     </Link>
                   </li>
                 ))}
