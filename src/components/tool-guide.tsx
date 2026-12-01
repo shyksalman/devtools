@@ -16,7 +16,7 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
     href: "/tools/" + relatedSlug,
     label: linksToComparer && relatedSlug === "json-comparer" ? "JSON diff tool" : tools.find((tool) => tool.slug === relatedSlug)!.name,
   }));
-  const articles = guides.filter((guide) => guide.tools.includes(slug)).slice(0, 4)
+  const articles = guides.filter((article) => article.tools.includes(slug) && article.slug !== guide.omitGuide).slice(0, 4)
     .map((guide) => isFormatter && guide.slug === "uuid-in-python" ? getGuide("json-vs-yaml")! : guide)
     .map((guide) => ({ href: guidePath(guide.slug), label: guide.title }));
   const extraArticle = guide.extraGuide && getGuide(guide.extraGuide);
@@ -68,7 +68,10 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
           <CodeExample label="Example output">{recipe.output}</CodeExample>
         </div>
       </section>
-      <section><h2>Supported features and limitations</h2><p>{limits}</p></section>
+      <section>
+        <h2>Supported features and limitations</h2>
+        <p>{limits}{guide.limitationsLink && <> <Link className="text-accent underline" href={guide.limitationsLink.href}>{guide.limitationsLink.label}</Link>.</>}</p>
+      </section>
       <section><h2>Common mistakes and edge cases</h2><p>{guide.pitfalls}</p></section>
       <section><h2>Frequently asked questions</h2><Questions items={guide.faq} /></section>
       <section><h2>Related tools</h2><RelatedLinks links={relatedTools} /></section>

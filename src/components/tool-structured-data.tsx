@@ -2,6 +2,41 @@ import { getSiteUrl } from "@/lib/site-url";
 import { breadcrumbData, StructuredData } from "./editorial";
 
 const featureLists: Partial<Record<string, readonly string[]>> = {
+  "sql-formatter": [
+    "Uppercase common SQL keywords",
+    "Put top-level clauses on separate lines",
+    "Copy or download the result",
+    "Does not run or validate queries",
+    "Runs in the browser",
+  ],
+  "html-formatter": [
+    "Indent HTML documents and fragments",
+    "Use CSS-aware whitespace handling",
+    "Skip internal formatting of embedded JavaScript and CSS",
+    "Copy or download the result",
+    "Runs in the browser",
+  ],
+  base64: [
+    "Encode UTF-8 text as Base64 or Base64URL",
+    "Decode Base64 back to text",
+    "Accepts line-wrapped input",
+    "Copy or download the result",
+    "Runs in the browser",
+  ],
+  "css-minifier": [
+    "Remove layout whitespace and ordinary standalone comments",
+    "Keep spaces that carry meaning",
+    "Keep license and source-map comments",
+    "Copy or download the result",
+    "Runs in the browser",
+  ],
+  "regex-tester": [
+    "Test JavaScript regular expressions",
+    "Show match positions and capture groups",
+    "Up to 1,000 matches per run",
+    "Runs in a background worker",
+    "Runs in the browser",
+  ],
   "json-to-typescript": [
     "Generate a TypeScript type from a JSON sample",
     "Handles nested objects and arrays",

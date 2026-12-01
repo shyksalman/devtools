@@ -1,7 +1,9 @@
 type ToolGuide = {
   explanation?: { title: string; text: string };
   usageLink?: { before: string; label: string; href: string; after: string };
+  limitationsLink?: { label: string; href: string };
   extraGuide?: string;
+  omitGuide?: string;
   example: string;
   pitfalls: string;
   faq: [question: string, answer: string][];
@@ -53,11 +55,20 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   base64: {
+    explanation: {
+      title: "Base64 vs. Base64URL: which should I use?",
+      text: "Standard Base64 uses plus and slash. Base64URL uses hyphen and underscore instead, so it is safe to place in URLs. Choose the alphabet specified by the API or format you are working with.",
+    },
+    usageLink: { before: "A JWT’s header and payload are Base64URL text. To read one, use the ", label: "JWT Decoder", href: "/tools/jwt-decoder", after: "." },
     example: 'Enter café in Encode mode and choose the standard alphabet. The output is Y2Fmw6k=. Switch to Decode, paste that output and run the converter again to recover café. The accent is represented by multiple UTF-8 bytes before Base64 encoding, which is why using an ASCII-only workflow can give a different result. Try the same round trip in Base64URL mode when preparing a test value for a URL-safe interface. For a readable multiline sample, compare the displayed text with the original and check whether the source document included a final newline.',
     pitfalls: 'Base64URL uses hyphen and underscore in place of plus and slash. Choose the alphabet specified by your API. Standard Base64 copied from a MIME message may be wrapped across several lines, and the decoder accepts whitespace in that input. Surrounding quotes or a data URL prefix have a different purpose and should be removed before pasting. Preserve the source text’s spaces and line endings when byte-for-byte equality matters. When troubleshooting a mismatch with another encoder, compare a tiny sample first. Check its UTF-8 bytes against the expected input and look for an invisible trailing newline. Choose alphabet and padding according to the receiving interface.',
     faq: [
       ['Can I use Base64 to protect a secret?', 'Base64 is a reversible representation. Anyone with the string can decode it with the right alphabet. Use your application’s normal secret storage and encryption mechanisms for confidential values.'],
       ['Can I decode an image with this tool?', 'The decoder expects the resulting bytes to be UTF-8 text. Use a file-oriented decoder for image, archive or other binary data. If a source claims to contain text and decoding fails, check which character encoding the sender used.'],
+      ['What is the difference between Base64 and Base64URL?', 'They use different characters for the last two symbols: plus and slash in standard Base64, hyphen and underscore in Base64URL. Use the one your API specifies.'],
+      ['Does it handle accented characters?', 'Yes. Text is encoded as UTF-8 first, so café encodes to Y2Fmw6k= in standard Base64.'],
+      ['Can it decode Base64 wrapped across several lines?', 'Yes. The decoder accepts spaces, tabs and line breaks, which covers the wrapped Base64 found in email messages.'],
+      ['Is my text uploaded anywhere?', 'No. It is processed in your browser and stays on your device.'],
     ],
   },
   "url-encoder": {
@@ -77,11 +88,20 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   "regex-tester": {
+    explanation: {
+      title: "What do the g, m and s flags do?",
+      text: "Without g you get at most one match. With g, the tool reports up to 1,000 matches per run, subject to a separate output limit. The m flag changes where line anchors match, and the s flag lets a dot match line breaks.",
+    },
+    omitGuide: "format-sql-queries",
     example: 'Enter the pattern Order #(?<id>\\d+) and use the global flag g. Paste Order #402 and Order #1138 on separate lines as test text. Run the test to see both matches, their positions and the captured order numbers. Remove g to inspect the first match by itself. Add a line containing Order # followed by letters to make sure the pattern rejects that case. This gives you a small fixture you can keep with JavaScript code that extracts the same field from logs.',
     pitfalls: 'Enter the pattern without slash delimiters. A backslash typed directly into the pattern field needs different escaping when it is written inside a JavaScript string literal. The m flag changes where line anchors match. The s flag allows a dot to match line breaks. Some patterns match empty strings, and large or expensive patterns can reach the display limit or worker timeout. Test a small fixture before pasting a large log. When testing a validator, include both a positive example and a near miss. If your pattern is intended to match the entire field, try extra text before and after it to confirm where your anchors apply.',
     faq: [
       ['Why can a position differ from my visible character count?', 'JavaScript reports UTF-16 code unit offsets. Some emoji and other characters occupy two code units. Use the same indexing convention as JavaScript string slicing when mapping a result back to the original text.'],
       ['Will a JavaScript match behave the same in Python?', 'Regex engines differ in syntax, flags and Unicode behavior. Use this tool to check JavaScript behavior and test the final pattern in the runtime that will execute it.'],
+      ['How do I test a named capture group?', 'Write the group as (?<name>...) in the pattern. The tester lists captured values by name under namedGroups in each matching result.'],
+      ['Why shouldn’t I type slashes around the pattern?', 'The pattern field takes the expression without delimiters. Enter Order #(\\d+) without wrapping it in slashes.'],
+      ['Is there a limit on matches?', 'Each run reports up to 1,000 matches. Large results can hit a separate output limit first. Patterns that take too long are stopped.'],
+      ['Is my text uploaded anywhere?', 'No. It is processed in your browser and stays on your device.'],
     ],
   },
   "cron-generator": {
@@ -145,27 +165,50 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   "sql-formatter": {
+    explanation: {
+      title: "What does the SQL formatter change?",
+      text: "It uppercases common keywords and puts top-level clauses on separate lines. It does not run your query or check it against a database. Formatting aims to change presentation. Keep a copy of complex queries and compare literals, parameter markers and clause order before and after.",
+    },
     example: 'Paste the sample query that selects id and email from customers, filters on active and sorts by id. Run the formatter and look for SELECT, FROM, WHERE and ORDER BY on separate lines. Add another condition using a quoted string and verify the string still contains the same characters. Use the formatted result to review a query in a code change where the clause order was hard to scan. When the query came from an application log, remove log prefixes and capture any bound parameters separately before using the result in a database client.',
     pitfalls: 'SQL dialects differ in how they quote identifiers, represent parameters and delimit procedural statements. Review vendor-specific syntax manually, particularly if your input contains database functions or several nested statements. Formatting changes presentation and does not consult a table definition. A neatly formatted query can still reference an unknown column or have an unintended join. Keep a copy of complex input and review your diff before substituting the formatted version. A useful spot check for a report query is to compare literals, parameter markers and the ordering of clauses before and after formatting. If you need to compare actual results, use a small dataset in your normal development environment.',
     faq: [
       ['Does the formatter connect to my database?', 'No database connection is needed. The tool processes the text in your browser. To verify behavior, use the parser or query tooling for your own database dialect.'],
       ['Can formatting make a query faster?', 'Whitespace and keyword case help people read the query. Use your database’s execution plan to assess join strategies, indexes and other factors that affect runtime.'],
+      ['Does it work with SQL Server (T-SQL), MySQL and PostgreSQL?', 'It formats common SQL syntax across dialects. In the tested SQL Server statement, it kept TOP and @id and split FROM and WHERE onto separate lines. In the tested MySQL statement, it preserved backtick identifiers and split FROM, WHERE and ORDER BY. It also preserves PostgreSQL dollar-quoted strings. The formatter has no dialect-specific parser, so review procedural blocks and other vendor-specific syntax.'],
+      ['Does formatting change what a query returns?', 'It is meant to change only presentation. For complex queries, compare literals, parameter markers and clause order before and after, and test in your own environment.'],
+      ['Is my SQL uploaded anywhere?', 'No. The text is processed in your browser and stays on your device.'],
     ],
   },
   "html-formatter": {
+    explanation: {
+      title: "Does formatting change how the page renders?",
+      text: "Usually the rendering stays the same, but whitespace between inline elements and inside preformatted text can be visible. The formatter accounts for whitespace-sensitive markup using CSS display defaults. Compare the original and formatted rendering if your markup depends on spacing or custom CSS.",
+    },
+    limitationsLink: { label: "Use the CSS Minifier for a stylesheet", href: "/tools/css-minifier" },
     example: 'Load the sample main element containing an article, heading and paragraph. Format it and look for article nested inside main, with the heading and paragraph aligned at the same indentation level. Copy the result into a test fixture and compare the nesting with the DOM in your browser. If you are formatting a whole document, check that head and body still contain the intended elements. Keep the original nearby when reviewing markup where line breaks affect rendering.',
     pitfalls: 'Whitespace can be visible between inline elements or inside preformatted text. Compare both source and rendering if your markup relies on that spacing. Framework templates can contain delimiters or syntax that requires a template-aware formatter. Review these files with the formatter recommended by the framework before replacing them. A pasted fragment can contain valid markup for its eventual parent even when it looks incomplete as a standalone document. When reviewing a layout issue, start with the smallest fragment that reproduces it. Preserve the elements around the problem when testing, because a parent element or surrounding inline text can change how whitespace is displayed.',
     faq: [
       ['Will pasted scripts execute?', 'The tool shows HTML as text. Script tags in the input are part of that source, so use your normal security and review process before inserting output into a live page.'],
       ['Can this fix accessibility errors?', 'Formatting makes structure easier to review. Use accessibility checks to evaluate labels, landmark structure, heading order and keyboard behavior in the running page. A formatter cannot determine whether the text and interactions meet the needs of your audience.'],
+      ['How do I format HTML online?', 'Paste a document or fragment, choose Format HTML, review the indentation, then copy or download the result.'],
+      ['Can I format a fragment instead of a full document?', 'Yes. Paste an HTML fragment without adding a full document wrapper. A fragment may be valid in the parent element where you intend to place it.'],
+      ['Does it format the JavaScript and CSS inside my page?', 'Internal formatting of embedded JavaScript and CSS is skipped. The formatter can still adjust surrounding indentation and line breaks.'],
+      ['Is my HTML uploaded anywhere?', 'No. It is processed in your browser and stays on your device.'],
     ],
   },
   "css-minifier": {
+    explanation: {
+      title: "What does CSS minification remove?",
+      text: "It removes layout whitespace and ordinary standalone comments. It keeps spaces that change meaning, text inside strings, license comments and source-map comments. It does not remove unused rules. Server-side compression such as gzip or Brotli is a separate step.",
+    },
     example: 'Load the sample with a card rule and a media query. Minify it and compare the result with the original. You should see fewer spaces and line breaks while each declaration remains inside its original rule. To check an edge case, add content: "two words" to a pseudo-element rule and verify that it still contains the space inside the quotes. In a project, keep the readable stylesheet as your source and use the compact output as the artifact you publish or compare in a size test.',
     pitfalls: 'Spaces can carry meaning between selectors and within values. For example, .card .title selects a descendant, while .card.title requires both classes on the same element. Expressions such as calc(100% - 1rem) also have spacing rules. Inspect custom properties, strings and unfamiliar selectors after minifying. Stripping whitespace gives a different size reduction than separately enabling HTTP compression on the deployed site. Before publishing minified CSS, test a small page that exercises the selectors and properties you changed. Check responsive rules at both sides of a breakpoint and confirm that any source map still matches the published asset.',
     faq: [
       ['Does it remove unused selectors?', 'The tool compacts existing CSS and does not know which selectors your application uses. Check usage across routes, responsive breakpoints and interactive states before deleting style rules from a project.'],
       ['Which comments should I expect to keep?', 'License comments and source-map comments are preserved. If you publish a minified file with a source-map reference, verify that it points to the correct map for that generated file.'],
+      ['What is the difference between minifying and compressing CSS?', 'Minifying rewrites the stylesheet with less whitespace. Compression such as gzip or Brotli is applied by your server when it sends the file. They work together.'],
+      ['Will minifying change how my CSS behaves?', 'The tool is built to keep selector and value syntax intact, including meaningful spaces such as the one in .card .title. Test a small page that uses the rules you changed.'],
+      ['Is my CSS uploaded anywhere?', 'No. It is processed in your browser and stays on your device.'],
     ],
   },
   "webhook-inspector": {
