@@ -1,3 +1,4 @@
+import { DisplayAd } from "@/components/display-ad";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,6 +36,7 @@ export default async function ToolPage({ params }: Props) {
   return (
     <main id="main" tabIndex={-1} className="inner-page">
       <ToolStructuredData slug={slug} name={content.title} description={content.description} />
+      {!isWebhook && <DisplayAd placement="banner" />}
       <ToolHeading title={content.title} description={content.intro ?? content.description} usesServer={isWebhook} showPrivacyNote={!content.intro} />
       {isWebhook ? <WebhookInspector /> : slug === "json-comparer" ? <JsonComparer /> : <ToolWorkbench key={slug} slug={slug} content={{ inputLabel: content.inputLabel, action: content.action, sample: content.sample, extension: content.extension }} />}
       <ToolGuide slug={slug} limits={limits} related={content.related} />

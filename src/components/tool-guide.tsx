@@ -1,3 +1,4 @@
+import { DisplayAd } from "@/components/display-ad";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CodeExample, Questions, RelatedLinks } from "@/components/editorial";
@@ -49,6 +50,7 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
           <p>A text diff compares lines, so reindenting a file or reordering object keys marks nearly everything as changed. This tool parses both documents first and compares values, so only real data changes appear. The trade-off is arrays: items are compared by position, so inserting one item at the start shifts every later index. Sort both arrays by a stable key before comparing if their order isn’t meaningful.</p>
         </section>
       )}
+      {slug !== "webhook-inspector" && <DisplayAd placement="content" />}
       <section><h2>When to use it</h2><p>{recipe.why}</p></section>
       <section>
         <h2>How to use it</h2>

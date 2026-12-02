@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./site.css";
+import { adsenseScriptUrl } from "@/lib/adsense";
 import { getSiteUrl } from "@/lib/site-url";
 import { SiteShell } from "@/components/site-shell";
 
@@ -16,6 +17,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <script async src={adsenseScriptUrl} crossOrigin="anonymous" />
+      </head>
       <body>
         <SiteShell>{children}</SiteShell>
       </body>

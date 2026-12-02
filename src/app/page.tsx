@@ -1,3 +1,4 @@
+import { DisplayAd } from "@/components/display-ad";
 import Link from "next/link";
 import { PasteWorkbench } from "@/components/paste-workbench";
 import { ToolDirectory, type ToolCardCopy } from "@/components/tool-directory";
@@ -42,6 +43,7 @@ export default function HomePage() {
   return (
     <main id="main" tabIndex={-1}>
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />}
+      <DisplayAd placement="banner" />
       <div className="hero">
         <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>
         <h1>Paste anything. Get the right developer tool.</h1>
@@ -69,6 +71,7 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <DisplayAd placement="content" />
       <section className="block" aria-labelledby="rec-h">
         <h2 id="rec-h">What the detector recognises</h2>
         <p className="sub">Detection is based on the text’s format, so check results before relying on them in production.</p>

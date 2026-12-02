@@ -1,3 +1,4 @@
+import { DisplayAd } from "@/components/display-ad";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, CodeExample, Questions, RelatedLinks, StructuredData, breadcrumbData } from "@/components/editorial";
 import { getGuide, guidePath, guidePublicationDate, guides } from "@/lib/guides";
@@ -57,6 +58,7 @@ export default async function GuidePage({ params }: Props) {
               {code?.result && <CodeExample label="Result">{code.result}</CodeExample>}
             </section>
           ))}
+          <DisplayAd placement="content" />
           <section><h2>Frequently asked questions</h2><Questions items={guide.faq} /></section>
           <section><h2>Try it with these tools</h2><RelatedLinks links={toolLinks} /></section>
           <section><h2>Related developer guides</h2><RelatedLinks links={guideLinks} /></section>

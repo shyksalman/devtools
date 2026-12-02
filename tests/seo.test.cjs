@@ -9,6 +9,11 @@ const read = (path) => readFileSync(join(base, path), "utf8");
 const homepage = read("index.html");
 const robots = read("robots.txt.body");
 const sitemap = read("sitemap.xml.body");
+assert.equal(
+  read("ads.txt.body"),
+  "google.com, pub-6375187801487053, DIRECT, f08c47fec0942fa0\n",
+  "The production build must publish the AdSense seller record.",
+);
 const absolute = (path) => new URL(path, siteUrl).href;
 const toolLinks = new Set(Array.from(homepage.matchAll(/<a\b[^>]*\bhref="(\/tools\/[a-z0-9-]+)"/g), (match) => match[1]));
 const toolPages = readdirSync(join(base, "tools"))
@@ -101,7 +106,17 @@ for (const path of indexablePages) {
   for (const infoPath of infoPages) {
     assert.ok(html.includes('href="' + infoPath + '"'), path + " must link to " + infoPath);
   }
-  assert.doesNotMatch(html, /pagead2\.googlesyndication\.com|class="adsbygoogle"/);
+  const head = html.split("</head>", 1)[0];
+  const adsenseScripts = html.match(/<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*>/g) ?? [];
+  assert.equal(adsenseScripts.length, 1, path + " must load the AdSense script once.");
+  assert.equal(
+    adsenseScripts[0],
+    '<script async="" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6375187801487053" crossorigin="anonymous">',
+  );
+  assert.ok(head.includes(adsenseScripts[0]), path + " must include the AdSense script in the head.");
+  if (process.env.DEVTOOLBOX_ADSENSE_ENABLED !== "true" || path === "/tools/webhook-inspector") {
+    assert.doesNotMatch(html, /class="adsbygoogle"/);
+  }
   titles.add(title);
   descriptions.add(description);
 }
