@@ -2,6 +2,13 @@ import { getSiteUrl } from "@/lib/site-url";
 import { breadcrumbData, StructuredData } from "./editorial";
 
 const featureLists: Partial<Record<string, readonly string[]>> = {
+  "jwt-decoder": [
+    "Read JWT header and claims",
+    "Show numeric iat, nbf and exp claims as UTC",
+    "Does not verify signatures",
+    "Copy or download the result",
+    "Runs in the browser",
+  ],
   "sql-formatter": [
     "Uppercase common SQL keywords",
     "Put top-level clauses on separate lines",

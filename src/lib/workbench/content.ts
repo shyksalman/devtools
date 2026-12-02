@@ -37,8 +37,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "jwt-decoder": {
     title: "JWT Decoder",
-    searchTitle: "JWT Decoder Online — Inspect Token Expiration",
-    description: "Decode a JSON Web Token locally to inspect its header, claims and UTC timestamps.",
+    searchTitle: "JWT Decoder Online: Header, Claims & Expiry",
+    description: "Decode a JWT in your browser to read its header and claims, with numeric iat, nbf and exp shown as UTC. It does not verify signatures. Nothing is uploaded.",
+    intro: "Paste a three-part JWT to read its header and claims. Numeric iat, nbf and exp claims are shown as UTC timestamps when they represent valid dates. Decoding does not verify the signature. Everything runs in your browser and your input stays on this device.",
     inputLabel: "Compact JWT", action: "Decode JWT", sample: jwtSample, extension: "json",
     usage: "Paste a three-part token and decode it. Inspect the algorithm in the header and claims such as sub, iat, nbf and exp in the payload.",
     limits: "Decoding does not verify the signature or establish that a token is trusted. The example is unsigned. Encrypted five-part tokens require decryption and are unsupported.",
