@@ -84,8 +84,10 @@ for (const path of indexablePages) {
     if (link.hash) assert.ok(htmlFor(link.pathname).includes('id="' + link.hash.slice(1) + '"'), path + " has a broken anchor.");
   }
   if (path.startsWith("/blog/")) {
-    const article = graph.find((item) => item["@type"] === "BlogPosting");
+    const article = graph.find((item) => item["@type"] === "Article");
     assert.equal(article?.mainEntityOfPage, canonical);
+    assert.equal(article.author.name, "ToolsRivet");
+    assert.equal(article.publisher.url, siteUrl);
     assert.ok(html.includes('datetime="' + article.datePublished + '"') || html.includes('dateTime="' + article.datePublished + '"'));
     assert.match(html, /property="og:type" content="article"/);
     assert.match(html, /<pre[^>]*><code>/);
@@ -95,7 +97,12 @@ for (const path of indexablePages) {
 
   if (path.startsWith("/tools/")) {
     assert.ok(internal.some((url) => url.pathname.startsWith("/blog/")), path + " needs a guide link.");
-    assert.equal(graph.find((item) => item["@type"] === "WebApplication")?.url, canonical);
+    const tool = graph.find((item) => item["@type"] === "WebApplication");
+    assert.equal(tool?.url, canonical);
+    assert.equal(tool.applicationCategory, "DeveloperApplication");
+    assert.equal(tool.operatingSystem, "Any");
+    assert.equal(tool.offers.price, 0);
+    assert.ok(!("review" in tool) && !("aggregateRating" in tool));
     assert.equal(graph.find((item) => item["@type"] === "BreadcrumbList")?.itemListElement.at(-1).item, canonical);
     for (const heading of ["What this tool does", "When to use it", "How to use it", "Worked example", "Supported features and limitations", "Common mistakes and edge cases", "Frequently asked questions", "Related tools"]) {
       assert.ok(html.includes(">" + heading + "</h2>"), path + " needs " + heading + ".");

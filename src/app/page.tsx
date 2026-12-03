@@ -2,8 +2,9 @@ import { DisplayAd } from "@/components/display-ad";
 import Link from "next/link";
 import { PasteWorkbench } from "@/components/paste-workbench";
 import { ToolDirectory, type ToolCardCopy } from "@/components/tool-directory";
-import { pageMetadata, projectUrl } from "@/lib/seo";
-import { getSiteUrl } from "@/lib/site-url";
+import { StructuredData } from "@/components/editorial";
+import { pageMetadata } from "@/lib/seo";
+import { canonicalUrl, SITE_URL } from "@/lib/site-url";
 import { tools } from "@/lib/tools";
 
 const availableTools = tools.filter((tool) => tool.status === "available");
@@ -21,28 +22,23 @@ export const metadata = pageMetadata(
 );
 
 export default function HomePage() {
-  const origin = getSiteUrl();
-  const schema = origin && {
-    "@context": "https://schema.org",
-    "@graph": [
-    { "@type": "WebSite", "@id": new URL("#website", origin).href, name: "ToolsRivet", url: origin.href, description },
+  const schema = [
+    { "@type": "WebSite", "@id": SITE_URL + "/#website", name: "ToolsRivet", url: SITE_URL },
     {
-      "@type": "Organization", "@id": new URL("#org", origin).href, name: "ToolsRivet",
-      url: origin.href, logo: new URL("/icon.svg", origin).href,
-      alternateName: ["Tools Rivet"], sameAs: [projectUrl],
+      "@type": "Organization", "@id": SITE_URL + "/#org", name: "ToolsRivet",
+      url: SITE_URL, logo: canonicalUrl("/icon.svg"),
     },
     {
       "@type": "ItemList", name: "ToolsRivet tools",
       itemListElement: availableTools.map(({ slug, name }, index) => ({
-        "@type": "ListItem", position: index + 1, name: toolCardCopy[slug]?.name ?? name, url: new URL("/tools/" + slug, origin).href,
+        "@type": "ListItem", position: index + 1, name: toolCardCopy[slug]?.name ?? name, url: canonicalUrl("/tools/" + slug),
       })),
     },
-    ],
-  };
+  ];
 
   return (
     <main id="main" tabIndex={-1}>
-      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />}
+      <StructuredData nodes={schema} />
       <DisplayAd placement="banner" />
       <div className="hero">
         <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>

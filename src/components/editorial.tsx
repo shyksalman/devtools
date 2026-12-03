@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Question } from "@/lib/guides/types";
-import { getSiteUrl } from "@/lib/site-url";
+import { canonicalUrl, SITE_URL } from "@/lib/site-url";
 
 export function Questions({ items }: { items: readonly Question[] }) {
   return (
@@ -38,18 +38,18 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
   );
 }
 
-export function breadcrumbData(origin: URL, items: readonly Crumb[]) {
+export function breadcrumbData(items: readonly Crumb[]) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map(({ href, label }, index) => ({
-      "@type": "ListItem", position: index + 1, name: label, item: new URL(href, origin).href,
+      "@type": "ListItem", position: index + 1, name: label,
+      item: href.includes("#") ? new URL(href, SITE_URL).href : canonicalUrl(href),
     })),
   };
 }
 
 export function BreadcrumbData({ items }: { items: readonly Crumb[] }) {
-  const origin = getSiteUrl();
-  return origin && <StructuredData nodes={[breadcrumbData(origin, items)]} />;
+  return <StructuredData nodes={[breadcrumbData(items)]} />;
 }
 
 export function StructuredData({ nodes }: { nodes: readonly object[] }) {

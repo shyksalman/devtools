@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, CodeExample, Questions, RelatedLinks, StructuredData, breadcrumbData } from "@/components/editorial";
 import { getGuide, guidePath, guidePublicationDate, guides } from "@/lib/guides";
 import { pageMetadata } from "@/lib/seo";
-import { getSiteUrl } from "@/lib/site-url";
+import { canonicalUrl, SITE_URL } from "@/lib/site-url";
 import { tools } from "@/lib/tools";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,7 +22,7 @@ export default async function GuidePage({ params }: Props) {
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
   const path = guidePath(guide.slug);
-  const origin = getSiteUrl();
+  const url = canonicalUrl(path);
   const dateLabel = (date: string) => new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
   const crumbs = [{ href: "/", label: "Home" }, { href: "/blog", label: "Developer guides" }, { href: path, label: guide.title }];
   const toolLinks = tools.filter(({ slug }) => guide.tools.includes(slug)).map(({ slug, name }) => ({ href: "/tools/" + slug, label: name }));
@@ -30,16 +30,16 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <main id="main" tabIndex={-1} className="inner-page editorial-page">
-      {origin && <StructuredData nodes={[
-        breadcrumbData(origin, crumbs),
+      <StructuredData nodes={[
+        breadcrumbData(crumbs),
         {
-          "@type": "BlogPosting", headline: guide.title, description: guide.description,
-          url: new URL(path, origin).href, mainEntityOfPage: new URL(path, origin).href,
-          datePublished: guidePublicationDate, dateModified: guide.updatedOn ?? guidePublicationDate,
-          author: { "@type": "Organization", name: "ToolsRivet", url: new URL("/about", origin).href },
-          publisher: { "@id": new URL("#org", origin).href },
+          "@type": "Article", headline: guide.title, description: guide.intro,
+          url, mainEntityOfPage: url,
+          datePublished: guidePublicationDate, dateModified: guide.updatedOn,
+          author: { "@type": "Organization", name: "ToolsRivet", url: canonicalUrl("/about") },
+          publisher: { "@type": "Organization", "@id": SITE_URL + "/#org", name: "ToolsRivet", url: SITE_URL },
         },
-      ]} />}
+      ]} />
       <Breadcrumbs items={crumbs} />
       <article>
         <header className="page-heading">
