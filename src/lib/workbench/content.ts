@@ -18,7 +18,7 @@ export const toolContent: Record<string, ToolContent> = {
   "json-validator": {
     title: "JSON Validator & Syntax Checker",
     searchTitle: "JSON Validator & Syntax Checker Online",
-    description: "Check whether your JSON parses and see the syntax error if it doesn't. Shows the root type of valid JSON. Runs in your browser, nothing is uploaded.",
+    description: "Check JSON syntax in your browser. See the parser’s error message for invalid JSON or the root type for valid JSON.",
     intro: "Paste JSON to check whether it parses. If it’s valid, you see the root type. If it isn’t, you see the parser’s error message. Everything runs in your browser and your input stays on this device.",
     inputLabel: "JSON", action: "Validate JSON", sample: '{"status":"ok","items":[1,2,3]}',
     usage: "Paste one JSON value and select Validate JSON. A passing result identifies the top-level type. Arrays, strings, booleans, numbers and null are valid JSON values.",

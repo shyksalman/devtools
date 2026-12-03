@@ -1,4 +1,5 @@
 import { DisplayAd } from "@/components/display-ad";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, CodeExample, Questions, RelatedLinks, StructuredData, breadcrumbData } from "@/components/editorial";
 import { getGuide, guidePath, guidePublicationDate, guides } from "@/lib/guides";
@@ -7,6 +8,7 @@ import { canonicalUrl, SITE_URL } from "@/lib/site-url";
 import { tools } from "@/lib/tools";
 
 type Props = { params: Promise<{ slug: string }> };
+const author = { name: "Salman Ahmed", path: "/about" };
 
 export function generateStaticParams() {
   return guides.map(({ slug }) => ({ slug }));
@@ -36,7 +38,7 @@ export default async function GuidePage({ params }: Props) {
           "@type": "Article", headline: guide.title, description: guide.intro,
           url, mainEntityOfPage: url,
           datePublished: guidePublicationDate, dateModified: guide.updatedOn,
-          author: { "@type": "Organization", name: "ToolsRivet", url: canonicalUrl("/about") },
+          author: { "@type": "Person", name: author.name, url: canonicalUrl(author.path) },
           publisher: { "@type": "Organization", "@id": SITE_URL + "/#org", name: "ToolsRivet", url: SITE_URL },
         },
       ]} />
@@ -45,7 +47,7 @@ export default async function GuidePage({ params }: Props) {
         <header className="page-heading">
           <h1>{guide.title}</h1>
           <p className="page-description">{guide.intro}</p>
-          <p className="editorial-byline">ToolsRivet · <time dateTime={guidePublicationDate}>{dateLabel(guidePublicationDate)}</time>
+          <p className="editorial-byline">By <Link href={author.path} className="underline">{author.name}</Link> · <time dateTime={guidePublicationDate}>{dateLabel(guidePublicationDate)}</time>
             {guide.updatedOn && <> · Updated <time dateTime={guide.updatedOn}>{dateLabel(guide.updatedOn)}</time></>}
           </p>
         </header>

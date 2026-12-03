@@ -86,7 +86,8 @@ for (const path of indexablePages) {
   if (path.startsWith("/blog/")) {
     const article = graph.find((item) => item["@type"] === "Article");
     assert.equal(article?.mainEntityOfPage, canonical);
-    assert.equal(article.author.name, "ToolsRivet");
+    assert.deepEqual(article.author, { "@type": "Person", name: "Salman Ahmed", url: absolute("/about") });
+    assert.match(html, /By <a\b[^>]*href="\/about"[^>]*>Salman Ahmed<\/a> · <time\b/);
     assert.equal(article.publisher.url, siteUrl);
     assert.ok(html.includes('datetime="' + article.datePublished + '"') || html.includes('dateTime="' + article.datePublished + '"'));
     assert.match(html, /property="og:type" content="article"/);
