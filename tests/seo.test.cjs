@@ -59,10 +59,10 @@ for (const path of indexablePages) {
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, path + " needs one H1 in the initial HTML.");
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(canonical, path + " needs a canonical URL.");
-  assert.equal(new URL(canonical).href, absolute(path), path + " needs a self-referencing canonical.");
+  assert.equal(canonical, path === "/" ? siteUrl : absolute(path), path + " needs a self-referencing canonical.");
   const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
   assert.ok(ogUrl, path + " needs an Open Graph URL.");
-  assert.equal(new URL(ogUrl).href, absolute(path));
+  assert.equal(ogUrl, canonical);
   assert.match(html, /<meta name="robots" content="index,\s*follow"/, path + " must allow indexing.");
   assert.ok(html.includes('<meta property="og:title" content="' + title + '"'), path + " needs a page-specific OG title.");
   assert.ok(html.includes('<meta name="twitter:title" content="' + title + '"'), path + " needs a page-specific Twitter title.");

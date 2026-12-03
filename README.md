@@ -58,7 +58,7 @@ pnpm test:seo
 
 Run `pnpm start` to serve the production build. For the browser smoke test, install Chromium with `pnpm exec playwright-core install chromium`, start the app, then run `pnpm test:browser`.
 
-Local setup works without environment variables. Set `DEVTOOLBOX_SITE_URL` to override the local development origin used for SEO URLs, `DEVTOOLBOX_TEST_URL` if the browser test server uses another address, or `DEVTOOLBOX_CHROMIUM_PATH` to use an existing Chromium executable.
+Local setup works without environment variables. `DEVTOOLBOX_SITE_URL` overrides the development origin for the sitemap, robots.txt and structured data. Page metadata always uses the production domain. Set `DEVTOOLBOX_TEST_URL` if the browser test server uses another address, or `DEVTOOLBOX_CHROMIUM_PATH` to use an existing Chromium executable.
 
 Webhook inboxes live in process memory. For external callback testing, use HTTPS and a single long-lived Node.js process so each request can reach the inbox.
 

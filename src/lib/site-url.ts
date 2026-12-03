@@ -1,7 +1,7 @@
-export const productionSiteOrigin = "https://www.toolsrivet.com";
+export const SITE_URL = "https://www.toolsrivet.com";
 
 export function getSiteUrl(): URL | undefined {
-  if (process.env.NODE_ENV === "production") return new URL(productionSiteOrigin);
+  if (process.env.NODE_ENV === "production") return new URL(SITE_URL);
 
   const value = process.env.DEVTOOLBOX_SITE_URL;
   if (!value) return;

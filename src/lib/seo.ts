@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl } from "./site-url";
+import { SITE_URL } from "./site-url";
 
 export const projectUrl = "https://github.com/shyksalman/devtools";
 export const informationPages = [
@@ -12,22 +12,22 @@ export const informationPages = [
 ];
 
 export function pageMetadata(path: string, title: string, description: string, article?: { publishedTime: string; modifiedTime?: string }): Metadata {
-  const origin = getSiteUrl();
-  const url = origin ? new URL(path, origin).href : undefined;
-  const image = origin ? new URL("/social-card", origin).href : undefined;
+  const pathname = new URL(path, SITE_URL).pathname.replace(/\/+$/, "");
+  const url = SITE_URL + pathname;
+  const image = SITE_URL + "/social-card";
   const socialTitle = path === "/" ? title : `${title} | ToolsRivet`;
 
   return {
     title: path === "/" ? { absolute: title } : title,
     description,
     robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
-    alternates: url ? { canonical: url } : undefined,
+    alternates: { canonical: url },
     openGraph: {
       ...(article ? { type: "article", ...article } : { type: "website" }), siteName: "ToolsRivet", title: socialTitle, description, url,
-      images: image ? [{ url: image, width: 1200, height: 630, alt: "ToolsRivet developer utilities" }] : undefined,
+      images: [{ url: image, width: 1200, height: 630, alt: "ToolsRivet developer utilities" }],
     },
     twitter: {
-      card: "summary_large_image", title: socialTitle, description, images: image ? [image] : undefined,
+      card: "summary_large_image", title: socialTitle, description, images: [image],
     },
   };
 }
