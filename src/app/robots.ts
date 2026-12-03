@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getCrawlerOrigin } from "@/lib/crawler-origin";
+import { SITE_URL } from "@/lib/site-url";
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const origin = await getCrawlerOrigin();
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-    sitemap: origin ? new URL("/sitemap.xml", origin).href : undefined,
+    sitemap: SITE_URL + "/sitemap.xml",
   };
 }

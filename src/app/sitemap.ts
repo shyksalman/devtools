@@ -1,16 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getCrawlerOrigin } from "@/lib/crawler-origin";
+import { canonicalUrl } from "@/lib/site-url";
 import { informationPages } from "@/lib/seo";
-import { guides, guidePath, guidePublicationDate } from "@/lib/guides";
+import { guides, guidePath } from "@/lib/guides";
 import { tools } from "@/lib/tools";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = await getCrawlerOrigin();
-  if (!origin) return [];
+export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = ["/", "/blog", ...informationPages.map(({ path }) => path), ...tools.filter((tool) => tool.status === "available").map((tool) => "/tools/" + tool.slug)]
-    .map((path) => ({ url: new URL(path, origin).href }));
+    .map((path) => ({ url: canonicalUrl(path) }));
   return [...staticPaths, ...guides.map(({ slug, updatedOn }) => ({
-    url: new URL(guidePath(slug), origin).href,
-    lastModified: updatedOn ?? guidePublicationDate,
+    url: canonicalUrl(guidePath(slug)),
+    lastModified: updatedOn,
   }))];
 }

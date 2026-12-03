@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "./site-url";
+import { canonicalUrl, SITE_URL } from "./site-url";
 
 export const projectUrl = "https://github.com/shyksalman/devtools";
 export const informationPages = [
@@ -12,8 +12,7 @@ export const informationPages = [
 ];
 
 export function pageMetadata(path: string, title: string, description: string, article?: { publishedTime: string; modifiedTime?: string }): Metadata {
-  const pathname = new URL(path, SITE_URL).pathname.replace(/\/+$/, "");
-  const url = SITE_URL + pathname;
+  const url = canonicalUrl(path);
   const image = SITE_URL + "/social-card";
   const socialTitle = path === "/" ? title : `${title} | ToolsRivet`;
 

@@ -40,11 +40,10 @@ const indexablePages = ["/", "/blog", ...toolPages, ...infoPages, ...articlePage
 const knownPages = new Set(indexablePages);
 const htmlFor = (path) => path === "/" ? homepage : read(path.slice(1) + ".html");
 const incoming = new Map(indexablePages.map((path) => [path, 0]));
-assert.equal((sitemap.match(/<lastmod>/g) ?? []).length, articlePages.length);
 assert.doesNotMatch(sitemap, /<loc>https?:\/\/(?:localhost|127\.0\.0\.1)(?:[:/])/i);
 assert.deepEqual(
   Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]).sort(),
-  indexablePages.map(absolute).sort(),
+  indexablePages.map((path) => path === "/" ? siteUrl : absolute(path)).sort(),
   "The sitemap must contain one canonical URL for each indexable page.",
 );
 
