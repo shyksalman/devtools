@@ -5,8 +5,8 @@ import { maintainerName, pageMetadata, projectUrl } from "@/lib/seo";
 import { canonicalUrl, SITE_URL } from "@/lib/site-url";
 
 export const metadata = pageMetadata("/about", "About ToolsRivet", "Meet the maintainer and learn how ToolsRivet’s free developer tools handle your input.");
-const githubUrl = "https://github.com/[GITHUB_USERNAME]";
-const linkedinUrl = "https://www.linkedin.com/in/[LINKEDIN_PROFILE_SLUG]/";
+const githubUrl = "https://github.com/shyksalman";
+const linkedinUrl = "https://www.linkedin.com/in/salman-ahmed-software-engineer/";
 
 export default function AboutPage() {
   const aboutUrl = canonicalUrl("/about");
