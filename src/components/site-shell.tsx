@@ -4,7 +4,7 @@ import { createContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { RivetMark } from "./rivet-mark";
 import { Moon, Sun } from "lucide-react";
-import { informationPages, projectUrl } from "@/lib/seo";
+import { informationPages, maintainerName, projectUrl } from "@/lib/seo";
 
 type Theme = "light" | "dark";
 
@@ -57,7 +57,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </header>
         <SiteTheme.Provider value={theme}>{children}</SiteTheme.Provider>
         <footer className="site-footer">
-          <div><BrandLink /><p>Free developer tools that run in your browser. © {new Date().getFullYear()} ToolsRivet.</p></div>
+          <div><BrandLink /><p>Free developer tools that run in your browser. © {new Date().getFullYear()} ToolsRivet.</p><p><Link href="/about">Built by {maintainerName}</Link></p></div>
           <nav aria-label="Popular tools">
             <h2>Popular tools</h2>
             <ul>{popularTools.map(([slug, name]) => <li key={slug}><Link href={`/tools/${slug}`}>{name}</Link></li>)}</ul>

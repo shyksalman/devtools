@@ -1,4 +1,3 @@
-import { DisplayAd } from "@/components/display-ad";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,9 +5,7 @@ import { JsonComparer } from "@/components/json-comparer";
 import { ToolWorkbench } from "@/components/tool-workbench";
 import { WebhookInspector } from "@/components/webhook-inspector";
 import { pageMetadata } from "@/lib/seo";
-import { ToolStructuredData } from "@/components/tool-structured-data";
-import { ToolHeading } from "@/components/tool-heading";
-import { ToolGuide } from "@/components/tool-guide";
+import { ToolPageLayout } from "@/components/tool-page-layout";
 import { toolContent } from "@/lib/workbench/content";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,12 +32,8 @@ export default async function ToolPage({ params }: Props) {
   ) : content.limits;
 
   return (
-    <main id="main" tabIndex={-1} className="inner-page">
-      <ToolStructuredData slug={slug} name={content.title} description={introduction} />
-      {!isWebhook && <DisplayAd placement="banner" />}
-      <ToolHeading title={content.title} description={introduction} usesServer={isWebhook} showPrivacyNote={!content.intro} />
+    <ToolPageLayout slug={slug} title={content.title} introduction={introduction} limits={limits} related={content.related} showPrivacyNote={!content.intro}>
       {isWebhook ? <WebhookInspector /> : slug === "json-comparer" ? <JsonComparer /> : <ToolWorkbench key={slug} slug={slug} content={{ inputLabel: content.inputLabel, action: content.action, sample: content.sample, extension: content.extension }} />}
-      <ToolGuide slug={slug} limits={limits} related={content.related} />
-    </main>
+    </ToolPageLayout>
   );
 }

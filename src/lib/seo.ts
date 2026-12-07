@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { canonicalUrl, SITE_URL } from "./site-url";
 
 export const projectUrl = "https://github.com/shyksalman/devtools";
+export const maintainerName = "Salman Ahmed";
 export const informationPages = [
   { path: "/about", label: "About" },
   { path: "/contact", label: "Contact" },

@@ -27,9 +27,18 @@ async function verify() {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light", acceptDownloads: true });
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
+    const adsenseUrl = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6375187801487053";
+    let adsenseRequests = 0;
+    await page.route(adsenseUrl, (route) => {
+      adsenseRequests++;
+      return route.fulfill({ contentType: "application/javascript", body: "" });
+    });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(baseUrl + "/#tools");
+    const adsenseScript = page.locator(`script[src="${adsenseUrl}"]`);
+    await adsenseScript.waitFor({ state: "attached" });
+    assert.equal(await adsenseScript.getAttribute("crossorigin"), "anonymous");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Guides" }).click();
     await page.getByRole("heading", { name: "Developer guides", exact: true }).waitFor();
     assert.equal(await page.locator(".guide-grid a").count(), 15);
@@ -37,8 +46,10 @@ async function verify() {
     await page.getByRole("heading", { name: "What Is JSON? A Complete Developer Guide" }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Guide mobile width");
     await page.getByRole("article").getByRole("link", { name: "JSON Validator", exact: true }).click();
-    await page.getByRole("heading", { name: "JSON Validator", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "JSON Validator & Syntax Checker", exact: true }).waitFor();
     await page.getByText("Example input", { exact: true }).waitFor();
+    assert.equal(await adsenseScript.count(), 1);
+    assert.equal(adsenseRequests, 1, "AdSense must load once across client-side navigation.");
     await page.goto(baseUrl + "/#tools");
     assert.equal(
       await page.locator("body").evaluate((body) => getComputedStyle(body).margin),

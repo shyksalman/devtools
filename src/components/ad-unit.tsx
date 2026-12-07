@@ -10,8 +10,34 @@ export function AdUnit({ client, slot, placement }: {
   placement: "banner" | "content";
 }) {
   const unit = useRef<HTMLModElement>(null);
+  const wrapper = useRef<HTMLElement>(null);
   const requested = useRef(false);
   const [nearViewport, setNearViewport] = useState(placement === "banner");
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    const element = unit.current;
+    const container = wrapper.current;
+    if (!element || !container) return;
+
+    // Wait until a confirmed empty slot leaves the viewport before collapsing it.
+    let visibility: IntersectionObserver | undefined;
+    const status = new MutationObserver(() => {
+      if (element.dataset.adStatus !== "unfilled") return;
+      visibility ??= new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting && element.dataset.adStatus === "unfilled") {
+          setCollapsed(true);
+          visibility?.disconnect();
+        }
+      });
+      visibility.observe(container);
+    });
+    status.observe(element, { attributes: true, attributeFilter: ["data-ad-status"] });
+    return () => {
+      status.disconnect();
+      visibility?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const element = unit.current;
@@ -45,13 +71,12 @@ export function AdUnit({ client, slot, placement }: {
   }, [nearViewport]);
 
   return (
-    <aside aria-label="Advertisement" className={`display-ad display-ad--${placement}`}>
+    <aside ref={wrapper} hidden={collapsed} aria-label="Advertisement" className={`display-ad display-ad--${placement}`}>
       <ins
         ref={unit}
         className="adsbygoogle"
         data-ad-client={client}
         data-ad-slot={slot}
-        data-ad-format={placement === "banner" ? "horizontal" : "auto"}
         data-full-width-responsive="false"
       />
     </aside>

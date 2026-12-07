@@ -1,8 +1,5 @@
-import { DisplayAd } from "@/components/display-ad";
-import { ToolHeading } from "@/components/tool-heading";
 import { pageMetadata } from "@/lib/seo";
-import { ToolStructuredData } from "@/components/tool-structured-data";
-import { ToolGuide } from "@/components/tool-guide";
+import { ToolPageLayout } from "@/components/tool-page-layout";
 import { JsonFormatter } from "@/components/json-formatter";
 
 const title = "JSON Formatter & Beautifier";
@@ -12,12 +9,10 @@ export const metadata = pageMetadata("/tools/json-formatter", "JSON Formatter, B
 
 export default function JsonFormatterPage() {
   return (
-    <main id="main" tabIndex={-1} className="inner-page">
-      <ToolStructuredData slug="json-formatter" name={title} description={introduction} />
-      <DisplayAd placement="banner" />
-      <ToolHeading title={title} description={introduction} showPrivacyNote={false} />
+    <ToolPageLayout slug="json-formatter" title={title} introduction={introduction} showPrivacyNote={false}
+      limits="Accepts a single standard JSON value. Correct JSON handles trailing commas. Check payload-specific requirements with the receiving schema."
+      related={["json-validator", "json-comparer", "json-to-typescript"]}>
       <JsonFormatter />
-      <ToolGuide slug="json-formatter" limits="Accepts a single standard JSON value. Correct JSON handles trailing commas. Check payload-specific requirements with the receiving schema." related={["json-validator", "json-comparer", "json-to-typescript"]} />
-    </main>
+    </ToolPageLayout>
   );
 }

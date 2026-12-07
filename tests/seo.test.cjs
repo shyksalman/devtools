@@ -113,14 +113,8 @@ for (const path of indexablePages) {
   for (const infoPath of infoPages) {
     assert.ok(html.includes('href="' + infoPath + '"'), path + " must link to " + infoPath);
   }
-  const head = html.split("</head>", 1)[0];
-  const adsenseScripts = html.match(/<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*>/g) ?? [];
-  assert.equal(adsenseScripts.length, 1, path + " must load the AdSense script once.");
-  assert.equal(
-    adsenseScripts[0],
-    '<script async="" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6375187801487053" crossorigin="anonymous">',
-  );
-  assert.ok(head.includes(adsenseScripts[0]), path + " must include the AdSense script in the head.");
+  assert.doesNotMatch(html, /<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/,
+    path + " must defer loading AdSense until after hydration.");
   if (process.env.DEVTOOLBOX_ADSENSE_ENABLED !== "true" || path === "/tools/webhook-inspector") {
     assert.doesNotMatch(html, /class="adsbygoogle"/);
   }

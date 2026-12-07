@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "./site.css";
 import { adsenseScriptUrl } from "@/lib/adsense";
@@ -18,10 +19,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head>
-        <script async src={adsenseScriptUrl} crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <SiteShell>{children}</SiteShell>
+        <Script id="adsense" src={adsenseScriptUrl} strategy="lazyOnload" crossOrigin="anonymous" />
       </body>
     </html>
   );

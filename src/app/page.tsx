@@ -92,8 +92,8 @@ export default function HomePage() {
         <h2 id="data-h">What happens to your data</h2>
         <p className="sub">Most of what developers paste into tools like these is sensitive: tokens, customer records, internal URLs. Here is exactly where it goes.</p>
         <div className="split">
-          <div><h3>Most tools: stays in your browser</h3><p>The detector and almost every tool process text with JavaScript on your device. Nothing is uploaded, logged or stored.</p></div>
-          <div className="warn"><h3>Webhook Inspector: stored for 30 minutes</h3><p>To show you incoming requests, their bodies are kept in a temporary inbox that expires after 30 minutes. Don’t send production secrets to a test URL.</p></div>
+          <div><h3>Most tools: stays in your browser</h3><p>The detector and browser-based tools process pasted input on your device without sending it to a server. Google AdSense loads separately and may receive browsing data.</p></div>
+          <div className="warn"><h3>Webhook Inspector: stored for 30 minutes</h3><p>Incoming requests are held in server memory until the inbox expires 30 minutes after creation or you delete it. Don’t send production secrets to a test URL.</p></div>
         </div>
         <p className="privacy-note">Full details are in our <Link href="/privacy">Privacy Policy</Link>.</p>
       </section>
