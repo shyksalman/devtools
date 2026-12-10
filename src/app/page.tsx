@@ -40,13 +40,15 @@ export default function HomePage() {
     <main id="main" tabIndex={-1}>
       <StructuredData nodes={schema} />
       <DisplayAd placement="banner" />
-      <div className="hero">
-        <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>
-        <h1>Paste anything. Get the right developer tool.</h1>
-        <p className="lede">Drop in JSON, a token, a cron line, SQL or a cURL command. ToolsRivet recognises what it is, shows a useful result below, and points you to the full tool when you need more. ToolsRivet is a set of {toolCount} free online developer tools, from a JSON formatter and validator to a JWT decoder, cron generator and regex tester, with most running in your browser.</p>
-      </div>
-      <PasteWorkbench />
-      <p className="privacy-note detector-privacy">The detector on this page runs entirely in your browser. Nothing you paste here is sent to a server.</p>
+      <section className="home-intro" aria-labelledby="home-heading">
+        <div className="hero">
+          <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>
+          <h1 id="home-heading">Paste anything. Get the right developer tool.</h1>
+          <p className="lede">Paste JSON, a JWT, a cron expression, SQL or a cURL command to preview a result and open the matching developer tool.</p>
+        </div>
+        <PasteWorkbench />
+        <p className="privacy-note detector-privacy">The detector on this page runs entirely in your browser. Nothing you paste here is sent to a server.</p>
+      </section>
       <ToolDirectory cardCopy={toolCardCopy} />
       <section className="block" aria-labelledby="featured-guides">
         <h2 id="featured-guides">Learn the workflow</h2>
