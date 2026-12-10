@@ -69,6 +69,27 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
           <CodeExample label="Example input">{recipe.input}</CodeExample>
           <CodeExample label="Example output">{recipe.output}</CodeExample>
         </div>
+        {slug === "curl-to-python" && (
+          <>
+            <h3>POST JSON with basic authentication</h3>
+            <p>The JSON option selects POST, sets JSON headers and sends the literal body as UTF-8 bytes when you run the generated code. The user option becomes a Python auth tuple. Use placeholder credentials in examples.</p>
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <CodeExample label="cURL command">{`curl 'https://example.com/api/items' -u 'demo:pass' --json '{"name":"demo"}'`}</CodeExample>
+              <CodeExample label="Generated Python arguments">{`"POST",
+"https://example.com/api/items",
+headers={"Content-Type":"application/json","Accept":"application/json"},
+auth=("demo", "pass"),
+data="{\\"name\\":\\"demo\\"}".encode("utf-8"),`}</CodeExample>
+            </div>
+          </>
+        )}
+        {slug === "html-formatter" && (
+          <>
+            <h3>Whitespace between inline elements</h3>
+            <p>The space between these spans separates two words visually. After formatting, check that the words still appear separated. Also check text in a pre element and elements with a custom CSS white-space rule.</p>
+            <CodeExample label="Inline HTML with a visible space">{'<span>Build</span> <span>passed</span>'}</CodeExample>
+          </>
+        )}
       </section>
       <section>
         <h2>Supported features and limitations</h2>

@@ -7,9 +7,10 @@ import { ToolShare } from "@/components/tool-share";
 import { ToolStructuredData } from "@/components/tool-structured-data";
 import { canonicalUrl } from "@/lib/site-url";
 
-export function ToolPageLayout({ slug, title, introduction, limits, related, showPrivacyNote, children }: {
+export function ToolPageLayout({ slug, title, description, introduction, limits, related, showPrivacyNote, children }: {
   slug: string;
   title: string;
+  description: string;
   introduction: string;
   limits: ReactNode;
   related: readonly string[];
@@ -19,7 +20,7 @@ export function ToolPageLayout({ slug, title, introduction, limits, related, sho
   const usesServer = slug === "webhook-inspector";
   return (
     <main id="main" tabIndex={-1} className="inner-page">
-      <ToolStructuredData slug={slug} name={title} description={introduction} />
+      <ToolStructuredData slug={slug} name={title} description={description} />
       {!usesServer && <DisplayAd placement="banner" />}
       <ToolHeading title={title} description={introduction} usesServer={usesServer} showPrivacyNote={showPrivacyNote} />
       {children}

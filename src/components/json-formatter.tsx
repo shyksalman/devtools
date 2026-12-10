@@ -16,6 +16,8 @@ const editorExtensions = [
     ".cm-scroller": { overflow: "auto", scrollbarGutter: "stable" },
   }),
 ];
+const inputExtensions = [...editorExtensions, EditorView.contentAttributes.of({ "aria-label": "JSON input" })];
+const outputExtensions = [...editorExtensions, EditorView.contentAttributes.of({ "aria-label": "Formatted JSON output" })];
 
 function scrollToEnd(editor: ReactCodeMirrorRef | null) {
   const view = editor?.view;
@@ -74,7 +76,9 @@ export function JsonFormatter() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      setResult((current) => current ? { ...current, message: "Clipboard access was blocked by your browser." } : current);
+      setResult((current) => current?.text === output
+        ? { ...current, message: "Clipboard access was blocked. Select and copy the formatted output manually." }
+        : current);
     }
   }, [output]);
 
@@ -115,13 +119,13 @@ export function JsonFormatter() {
             <button type="button" onClick={() => scrollToEnd(inputEditor.current)} aria-label="Scroll to end of input" className="text-xs text-muted hover:text-ink">End</button>
           </div></div>
           <div className="h-[min(430px,55vh)] overflow-hidden">
-            <CodeMirror ref={inputEditor} className="h-full" value={input} height="100%" theme={editorTheme} extensions={editorExtensions} onChange={(value) => { setInput(value); setResult(null); }} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true }} />
+            <CodeMirror ref={inputEditor} className="h-full" value={input} height="100%" theme={editorTheme} extensions={inputExtensions} onChange={(value) => { setInput(value); setResult(null); }} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true }} />
           </div>
         </section>
         <section className="min-w-0">
           <div className="flex h-11 items-center justify-between border-b border-line px-4"><span className="text-xs font-medium text-muted">OUTPUT</span><div className="flex items-center gap-2"><button type="button" disabled={!output} onClick={() => scrollToEnd(outputEditor.current)} aria-label="Scroll to end of output" className="text-xs text-muted hover:text-ink disabled:opacity-30">End</button><button disabled={!output} onClick={copyOutput} className="flex items-center gap-1.5 text-xs text-muted transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-30">{copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</button><button disabled={!output} onClick={downloadOutput} className="flex items-center gap-1.5 text-xs text-muted transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"><Download size={13} /> Download</button></div></div>
           <div className="h-[min(430px,55vh)] overflow-hidden bg-editor">
-            {output ? <CodeMirror ref={outputEditor} className="h-full" value={output} height="100%" theme={editorTheme} extensions={editorExtensions} editable={false} readOnly basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: false }} /> : <div className="flex h-full flex-col items-center justify-center px-8 text-center"><div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-panel text-muted"><Sparkles size={20} /></div><p className="text-sm font-medium text-ink">Your formatted JSON appears here</p><p className="mt-2 max-w-xs text-xs leading-5 text-muted">Paste or edit JSON in the input editor, then choose Format JSON or Minify.</p></div>}
+            {output ? <CodeMirror ref={outputEditor} className="h-full" value={output} height="100%" theme={editorTheme} extensions={outputExtensions} editable={false} readOnly basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: false }} /> : <div className="flex h-full flex-col items-center justify-center px-8 text-center"><div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-panel text-muted"><Sparkles size={20} /></div><p className="text-sm font-medium text-ink">Your formatted JSON appears here</p><p className="mt-2 max-w-xs text-xs leading-5 text-muted">Paste or edit JSON in the input editor, then choose Format JSON or Minify.</p></div>}
           </div>
         </section>
       </div>

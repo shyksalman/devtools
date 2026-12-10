@@ -94,6 +94,7 @@ export const dataGuides: DeveloperGuide[] = [
   },
   {
     slug: "compare-json-objects",
+    toolExample: { slug: "json-comparer", label: "Compare the two JSON examples", task: "to see which paths changed and how each value changed." },
     title: "How to Compare JSON Objects",
     description: "Compare parsed JSON values, interpret JSON Pointer paths, and handle array ordering, missing fields and numeric precision.",
     intro: "A line diff is useful for source files, but JSON responses often reorder object keys or change indentation without changing the data. A structural comparison highlights value changes. Decide how your application interprets array order and absent fields before you use the result as a regression signal.",

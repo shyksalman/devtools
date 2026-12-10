@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { tools, type Tool, type ToolCategory } from "@/lib/tools";
+import { categories, tools, type Tool, type ToolCategory } from "@/lib/tools";
 
 export type ToolCardCopy = Partial<Record<string, Partial<Pick<Tool, "name" | "description">>>>;
 
 const categoryColors: Record<ToolCategory, string> = {
-  JSON: "--c-json", Security: "--c-sec", Encoding: "--c-enc",
-  Generators: "--c-gen", Converters: "--c-con", Testing: "--c-test",
+  "JSON & data conversion": "--c-json",
+  "Encoding & security": "--c-enc",
+  "API & debugging": "--c-sec",
+  "Code formatting": "--c-con",
+  "Testing & validation": "--c-test",
+  Generators: "--c-gen",
 };
 
 const glyphs: Record<string, string> = {
@@ -19,7 +23,6 @@ const glyphs: Record<string, string> = {
 };
 
 const availableTools = tools.filter((tool) => tool.status === "available");
-const groups = Object.keys(categoryColors) as ToolCategory[];
 
 function categoryStyle(category: ToolCategory): CSSProperties {
   return { "--c": `var(${categoryColors[category]})` } as CSSProperties;
@@ -60,7 +63,7 @@ export function ToolDirectory({ cardCopy }: { cardCopy: ToolCardCopy }) {
           <kbd aria-hidden="true">/</kbd>
         </div>
         <div className="cats" role="group" aria-label="Filter by category">
-          {(["All", ...groups] as const).map((item) => (
+          {(["All", ...categories] as const).map((item) => (
             <button key={item} type="button" aria-pressed={category === item}
               onClick={() => setCategory(item)} style={item === "All" ? undefined : categoryStyle(item)}>
               {item !== "All" && <i aria-hidden="true" />}{item}
@@ -70,12 +73,12 @@ export function ToolDirectory({ cardCopy }: { cardCopy: ToolCardCopy }) {
         </div>
       </div>
       <div className="groups">
-        {groups.map((group) => {
+        {categories.map((group) => {
           const entries = filtered.filter((tool) => tool.category === group);
           if (!entries.length) return null;
           return (
             <div className="group" style={categoryStyle(group)} key={group}>
-              <h3><i aria-hidden="true" />{group === "Converters" ? "Converters & formatters" : group}</h3>
+              <h3><i aria-hidden="true" />{group}</h3>
               <ul>
                 {entries.map((tool) => (
                   <li key={tool.slug}>

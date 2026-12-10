@@ -94,8 +94,8 @@ async function verify() {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Homepage mobile width");
     console.log("Template homepage passed preview, clear, theme persistence and mobile-width checks.");
     assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 16);
-    await page.getByRole("button", { name: /^JSON\s*3$/ }).click();
-    assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 3);
+    await page.getByRole("button", { name: /^JSON & data conversion\s*4$/ }).click();
+    assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 4);
     await page.getByRole("button", { name: /^All\s*16$/ }).click();
     await page.getByRole("textbox", { name: "Search developer tools" }).fill("webhook");
     assert.equal(await page.locator('#tools a[href^="/tools/"]').count(), 1);
@@ -146,7 +146,7 @@ async function verify() {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(baseUrl + "/tools/json-formatter");
     const json = JSON.stringify(Array.from({ length: 900 }, (_, index) => ({ index })), null, 2);
-    const input = page.locator('.cm-content[contenteditable="true"]').first();
+    const input = page.getByRole("textbox", { name: "JSON input" });
     await input.focus();
     await input.press("ControlOrMeta+a");
     await page.keyboard.insertText(json + ",,");
@@ -154,6 +154,7 @@ async function verify() {
     await page.getByText(/Try Correct JSON/).waitFor();
     await page.getByRole("button", { name: "Correct JSON", exact: true }).click();
     await page.getByText(/Trailing commas removed/).waitFor();
+    await page.getByRole("textbox", { name: "Formatted JSON output" }).waitFor();
     const scrollers = page.locator(".cm-scroller");
     assert.equal(await scrollers.count(), 2);
     await scrollers.first().hover();
