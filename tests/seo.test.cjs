@@ -27,6 +27,11 @@ assert.deepEqual(
   toolPages.map(absolute).sort(),
   "Homepage structured data must list the published tools.",
 );
+const directory = homepage.match(/<section\b[^>]*\bid="tools"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+const directoryLinks = Array.from(directory.matchAll(/<a\b[^>]*\bhref="(\/tools\/[a-z0-9-]+)"/g), (match) => absolute(match[1]));
+const directoryItems = directorySchema.find((item) => item["@type"] === "ItemList").itemListElement;
+assert.deepEqual(directoryItems.map(({ url }) => url), directoryLinks, "ItemList order must match the visible directory.");
+assert.deepEqual(directoryItems.map(({ position }) => position), directoryLinks.map((_, index) => index + 1));
 assert.match(robots, /^User-Agent:\s*\*$/mi);
 assert.match(robots, /^Allow:\s*\/$/mi);
 assert.deepEqual(Array.from(robots.matchAll(/^Disallow:\s*(.+)$/gmi), (match) => match[1].trim()), ["/api/"]);
@@ -40,6 +45,16 @@ const indexablePages = ["/", "/blog", ...toolPages, ...infoPages, ...articlePage
 const knownPages = new Set(indexablePages);
 const htmlFor = (path) => path === "/" ? homepage : read(path.slice(1) + ".html");
 const incoming = new Map(indexablePages.map((path) => [path, 0]));
+for (const [article, tool] of [
+  ["compare-json-objects", "json-comparer"],
+  ["uuid-in-python", "uuid-generator"],
+  ["curl-to-python", "curl-to-python"],
+  ["html-formatting", "html-formatter"],
+  ["format-sql-queries", "sql-formatter"],
+]) {
+  assert.ok(htmlFor("/blog/" + article).includes('href="/tools/' + tool + '"'), article + " needs its matching tool.");
+  assert.ok(htmlFor("/tools/" + tool).includes('href="/blog/' + article + '"'), tool + " needs its matching guide.");
+}
 assert.doesNotMatch(sitemap, /<loc>https?:\/\/(?:localhost|127\.0\.0\.1)(?:[:/])/i);
 assert.deepEqual(
   Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]).sort(),
@@ -75,6 +90,12 @@ for (const path of indexablePages) {
   if (path !== "/") {
     const crumb = graph?.find((item) => item["@type"] === "BreadcrumbList");
     assert.equal(crumb?.itemListElement.at(-1).item, canonical, path + " needs a canonical breadcrumb.");
+    assert.ok(crumb.itemListElement.length >= 2);
+    for (const [index, item] of crumb.itemListElement.entries()) {
+      assert.equal(item["@type"], "ListItem");
+      assert.equal(item.position, index + 1);
+      assert.ok(item.name && new URL(item.item).origin === siteUrl);
+    }
   }
   const internal = [...html.matchAll(/<a\b[^>]*\bhref="(\/(?!\/)[^"]*|#[^"]+)"/g)]
     .map((match) => new URL(match[1], canonical));
@@ -100,6 +121,8 @@ for (const path of indexablePages) {
     assert.ok(internal.some((url) => url.pathname.startsWith("/blog/")), path + " needs a guide link.");
     const tool = graph.find((item) => item["@type"] === "WebApplication");
     assert.equal(tool?.url, canonical);
+    const decodedDescription = description.replace(/&(amp|quot|#x27|lt|gt);/g, (_, entity) => ({ amp: "&", quot: '"', "#x27": "'", lt: "<", gt: ">" })[entity]);
+    assert.equal(tool.description, decodedDescription, path + " needs matching metadata and application descriptions.");
     assert.equal(tool.applicationCategory, "DeveloperApplication");
     assert.equal(tool.operatingSystem, "Any");
     assert.equal(tool.offers.price, 0);

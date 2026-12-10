@@ -5,14 +5,14 @@ import { ToolDirectory, type ToolCardCopy } from "@/components/tool-directory";
 import { StructuredData } from "@/components/editorial";
 import { pageMetadata } from "@/lib/seo";
 import { canonicalUrl, SITE_URL } from "@/lib/site-url";
-import { tools } from "@/lib/tools";
+import { categories, tools } from "@/lib/tools";
 
 const availableTools = tools.filter((tool) => tool.status === "available");
 const toolCount = availableTools.length;
 const description = `${toolCount} free developer tools, most running in your browser: JSON formatter, validator and diff, JWT decoder, cron generator, regex tester and more. No sign-up.`;
 const toolCardCopy: ToolCardCopy = {
   "json-formatter": { description: "Format, beautify and minify JSON." },
-  "json-comparer": { name: "JSON Diff & Compare" },
+  "json-comparer": { name: "JSON Compare & Diff" },
 };
 
 export const metadata = pageMetadata(
@@ -30,7 +30,7 @@ export default function HomePage() {
     },
     {
       "@type": "ItemList", name: "ToolsRivet tools",
-      itemListElement: availableTools.map(({ slug, name }, index) => ({
+      itemListElement: categories.flatMap((category) => availableTools.filter((tool) => tool.category === category)).map(({ slug, name }, index) => ({
         "@type": "ListItem", position: index + 1, name: toolCardCopy[slug]?.name ?? name, url: canonicalUrl("/tools/" + slug),
       })),
     },

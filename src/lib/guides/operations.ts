@@ -3,6 +3,7 @@ import type { DeveloperGuide } from "./types";
 export const operationsGuides: DeveloperGuide[] = [
   {
     slug: "uuid-in-python",
+    toolExample: { slug: "uuid-generator", label: "Generate a batch of UUIDs", task: "to seed test records before writing the Python version." },
     title: "How to Generate UUIDs in Python",
     description: "Generate and validate UUID v4 values with Python’s standard library and choose stable IDs for fixtures when needed.",
     intro: "UUIDs let producers assign record identifiers without coordinating a central counter. Python’s uuid module generates random version 4 identifiers and parses UUID text. Use the version that matches your API and keep stable IDs wherever a test depends on them.",
@@ -49,6 +50,7 @@ export const operationsGuides: DeveloperGuide[] = [
   },
   {
     slug: "curl-to-python",
+    toolExample: { slug: "curl-to-python", label: "Convert a sample command", task: "and check how its headers and body appear in Python." },
     title: "How to Convert cURL Commands to Python",
     description: "Translate a cURL request into Python requests code while preserving the method, JSON body, headers and redirect behavior.",
     intro: "A cURL command copied from documentation is a useful reference when building a Python integration. Translate the HTTP request it represents, including method, URL, body and redirects. Treat shell behavior and local files as separate concerns.",
@@ -82,6 +84,7 @@ response.raise_for_status()` } },
   },
   {
     slug: "format-sql-queries",
+    toolExample: { slug: "sql-formatter", label: "Format a sample query", task: "to see how line breaks make the main clauses easier to scan." },
     title: "How to Format SQL Queries",
     description: "Lay out SQL clauses for review, preserve quoted values, and check whether a formatting change altered the query’s meaning.",
     intro: "Readable SQL makes filters, join conditions and aggregation easier to review. Start by separating the top-level clauses and then indent logical groups. Keep the query’s dialect and semantics intact, especially when a reformatted query is part of a production change.",

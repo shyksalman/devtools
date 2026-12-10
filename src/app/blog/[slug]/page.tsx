@@ -52,6 +52,12 @@ export default async function GuidePage({ params }: Props) {
           </p>
         </header>
         <div className="editorial-flow">
+          {guide.toolExample && (
+            <p>
+              <Link className="text-accent underline" href={"/tools/" + guide.toolExample.slug}>{guide.toolExample.label}</Link>
+              {" "}{guide.toolExample.task}
+            </p>
+          )}
           {guide.sections.map(({ title, paragraphs, code }) => (
             <section key={title}>
               <h2>{title}</h2>

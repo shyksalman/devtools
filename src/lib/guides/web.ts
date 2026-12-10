@@ -95,6 +95,7 @@ export const webGuides: DeveloperGuide[] = [
   },
   {
     slug: "html-formatting",
+    toolExample: { slug: "html-formatter", label: "Indent the HTML fragment", task: "and check the nesting before copying it into your editor." },
     title: "HTML Formatting Best Practices",
     description: "Format HTML for review, preserve inline and preformatted whitespace, and test actual browser behavior after changes.",
     intro: "Readable markup exposes structure during review. A consistent indentation convention can make it easier to find a missing wrapper or a misnested element, but HTML whitespace can affect rendering. Compare the formatted source and the resulting page where that matters.",

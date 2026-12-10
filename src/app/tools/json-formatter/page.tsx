@@ -9,7 +9,7 @@ export const metadata = pageMetadata("/tools/json-formatter", "JSON Formatter, B
 
 export default function JsonFormatterPage() {
   return (
-    <ToolPageLayout slug="json-formatter" title={title} introduction={introduction} showPrivacyNote={false}
+    <ToolPageLayout slug="json-formatter" title={title} description={description} introduction={introduction} showPrivacyNote={false}
       limits="Accepts a single standard JSON value. Correct JSON handles trailing commas. Check payload-specific requirements with the receiving schema."
       related={["json-validator", "json-comparer", "json-to-typescript"]}>
       <JsonFormatter />

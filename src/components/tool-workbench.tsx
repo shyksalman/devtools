@@ -219,7 +219,8 @@ export function ToolWorkbench({ slug, content }: { slug: string; content: Pick<T
               <button type="button" className={secondary} disabled={output === null} onClick={download}>Download</button>
             </div>
           </div>
-          <textarea ref={outputArea} id="tool-output" className={editor} rows={12} readOnly spellCheck={false} value={output ?? ""} />
+          <textarea ref={outputArea} id="tool-output" className={editor} rows={12} readOnly spellCheck={false}
+            placeholder={outcome === null && !busy ? "Results will appear here." : undefined} value={output ?? ""} />
         </div>
       </div>
     </form>

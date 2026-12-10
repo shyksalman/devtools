@@ -32,7 +32,7 @@ export default async function ToolPage({ params }: Props) {
   ) : content.limits;
 
   return (
-    <ToolPageLayout slug={slug} title={content.title} introduction={introduction} limits={limits} related={content.related} showPrivacyNote={!content.intro}>
+    <ToolPageLayout slug={slug} title={content.title} description={content.description} introduction={introduction} limits={limits} related={content.related} showPrivacyNote={!content.intro}>
       {isWebhook ? <WebhookInspector /> : slug === "json-comparer" ? <JsonComparer /> : <ToolWorkbench key={slug} slug={slug} content={{ inputLabel: content.inputLabel, action: content.action, sample: content.sample, extension: content.extension }} />}
     </ToolPageLayout>
   );

@@ -5,6 +5,7 @@ export type DeveloperGuide = {
   title: string;
   description: string;
   intro: string;
+  toolExample?: { slug: string; label: string; task: string };
   updatedOn?: string;
   sections: {
     title: string;

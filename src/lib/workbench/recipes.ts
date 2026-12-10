@@ -25,8 +25,8 @@ export const toolRecipes: Record<string, Recipe> = {
     purpose: "Compare parsed values and highlight added, removed or changed paths in two JSON documents.",
     why: "Use it to check a fixture before and after a migration without counting whitespace and reordered object keys as data changes.",
     steps: ["Paste the baseline into Original JSON and the new version into Updated JSON.", "Select Compare JSON and choose a change filter if needed.", "Read the JSON Pointer and before/after values. Use Edit inputs to make another comparison."],
-    input: 'Original: {"mode":"test"}\nUpdated: {"mode":"live","retries":2}',
-    output: 'Changed /mode: "test" → "live"\nAdded /retries: 2',
+    input: 'Original: {"items":[{"name":"draft"}],"enabled":false,"legacy":true}\nUpdated: {"enabled":true,"items":[{"name":"published"}],"version":2}',
+    output: 'Changed /items/0/name: "draft" → "published"\nChanged /enabled: false → true\nRemoved /legacy: true\nAdded /version: 2',
   },
   "jwt-decoder": {
     purpose: "Display the compact token’s JSON header and claims, with readable UTC values for numeric date claims.",
@@ -53,8 +53,8 @@ export const toolRecipes: Record<string, Recipe> = {
     purpose: "Generate a newline-separated batch of random version 4 UUIDs in a secure browser context.",
     why: "Allocate identifiers for fixtures before creating references between records, especially when several generators build data independently.",
     steps: ["Open the tool on HTTPS or localhost.", "Enter a count from 1 to 100 and select Generate UUIDs.", "Copy the resulting list into your fixtures, keeping stable values when tests assert exact output."],
-    input: "1",
-    output: "Example result (changes each run):\n550e8400-e29b-41d4-a716-446655440000",
+    input: "3",
+    output: "Example results (change each run):\n550e8400-e29b-41d4-a716-446655440000\n3b12f1df-5232-4804-897e-917bf397618a\nf47ac10b-58cc-4372-a567-0e02b2c3d479",
   },
   "regex-tester": {
     purpose: "Run a JavaScript regular expression in a bounded worker and show matches, offsets and captured values.",
@@ -109,8 +109,8 @@ export const toolRecipes: Record<string, Recipe> = {
     purpose: "Remove removable layout whitespace and ordinary standalone comments from parsed CSS.",
     why: "Generate a compact fixture or distribution artifact while keeping the editable stylesheet readable.",
     steps: ["Paste a valid stylesheet.", "Choose Minify CSS, then inspect the result for meaningful spaces and preserved comments.", "Download the compact revision and compare it in a representative page."],
-    input: '.card .title {\n  margin: calc(100% - 1rem);\n}',
-    output: ".card .title{margin:calc(100% - 1rem)}",
+    input: '/*! Demo stylesheet */\n/* Card spacing */\n.card .title {\n  margin: calc(100% - 1rem);\n}',
+    output: "/*! Demo stylesheet */.card .title{margin:calc(100% - 1rem)}",
   },
   "webhook-inspector": {
     purpose: "Create a temporary HTTP callback and show the method, arrival time, selected headers and text body of captured requests.",
