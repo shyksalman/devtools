@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { readFile } = require("node:fs/promises");
 const { chromium } = require("playwright-core");
 
 const baseUrl = process.env.DEVTOOLBOX_TEST_URL || "http://127.0.0.1:3000";
@@ -25,6 +26,7 @@ async function verify() {
   const browser = await chromium.launch({ executablePath: process.env.DEVTOOLBOX_CHROMIUM_PATH || undefined });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light", acceptDownloads: true });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
     const adsenseUrl = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6375187801487053";
@@ -111,24 +113,46 @@ async function verify() {
     await page.getByText("Inbox deleted.", { exact: true }).waitFor();
     console.log("Webhook Inspector passed inbox creation, sample delivery, reading, and deletion.");
 
+    let unexpectedRequests = 0;
+    const checkLocalProcessing = (request) => {
+      if (request.method() !== "GET" || request.resourceType() === "xhr") unexpectedRequests++;
+    };
+    page.on("request", checkLocalProcessing);
     for (const [slug, action, expected] of examples) {
       await page.goto(baseUrl + "/tools/" + slug);
       await page.getByRole("heading", { level: 1 }).waitFor();
       await page.getByRole("button", { name: "Load example" }).click();
       await page.getByRole("button", { name: action, exact: true }).click();
       await page.waitForFunction(() => document.querySelector("#tool-output")?.value);
-      assert.match(await page.getByLabel("Output", { exact: true }).inputValue(), expected, slug);
+      const output = await page.getByLabel("Output", { exact: true }).inputValue();
+      assert.match(output, expected, slug);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), slug + " mobile width");
-      assert.ok(await page.getByRole("button", { name: "Copy", exact: true }).isEnabled());
-      if (slug === "yaml-to-json") {
-        const downloading = page.waitForEvent("download");
-        await page.getByRole("button", { name: "Download", exact: true }).click();
-        assert.equal((await downloading).suggestedFilename(), "yaml-to-json.json");
-      }
+      await page.getByRole("button", { name: "Copy", exact: true }).click();
+      await page.getByText("Copied to clipboard.", { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), output);
+      const downloading = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download", exact: true }).click();
+      const download = await downloading;
+      assert.match(download.suggestedFilename(), new RegExp("^" + slug + "\\.[a-z]+$"));
+      assert.equal(await readFile(await download.path(), "utf8"), output);
       await page.getByRole("button", { name: "Clear", exact: true }).click();
       assert.equal(await page.getByLabel("Output", { exact: true }).inputValue(), "");
       console.log(slug + " passed example, output, and mobile-width checks.");
     }
+    page.off("request", checkLocalProcessing);
+    assert.equal(unexpectedRequests, 0, "Browser workbenches must not send input to a service.");
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto(baseUrl + "/tools/regex-tester");
+    const flags = page.getByRole("textbox", { name: "Flags", exact: true });
+    assert.ok(await flags.evaluate((input) => input.getBoundingClientRect().right <= innerWidth),
+      "The Regex Tester flags field must fit at tablet width.");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      "Regex Tester must not scroll horizontally at tablet width.");
+    await page.getByRole("textbox", { name: "Pattern", exact: true }).focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await flags.evaluate((input) => input === document.activeElement));
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.goto(baseUrl + "/tools/json-comparer");
     await page.getByRole("button", { name: "Load example" }).click();
