@@ -72,7 +72,9 @@ test("JSON Validator reports root types and rejects trailing commas and multiple
   for (const [sample, root] of [["[]", "array"], ["null", "null"], ["false", "boolean"], ['""', "string"], ["0", "number"]]) {
     assert.match(transforms.validateJson(sample), new RegExp(root + "$"));
   }
-  for (const sample of ["", '{"items":[1,]}', "{} {}"]) assert.throws(() => transforms.validateJson(sample), SyntaxError);
+  for (const sample of ["", '{"items":[1,]}', "{} {}", '{"a":1 "b":2}', "{'a':1}"]) {
+    assert.throws(() => transforms.validateJson(sample), SyntaxError);
+  }
 });
 
 test("JWT Decoder inspects claims and dates while identifying signature status", () => {
@@ -82,6 +84,17 @@ test("JWT Decoder inspects claims and dates while identifying signature status",
   assert.equal(output.signatureVerified, false);
   assert.throws(() => transforms.decodeJwt("one.two"), /three-part/);
   assert.throws(() => transforms.decodeJwt("W10.e30."), /JSON objects/);
+  const header = Buffer.from(JSON.stringify({ alg: "none" })).toString("base64url");
+  const claims = { sub: "東京", exp: 60, iat: 0, nbf: 30 };
+  const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
+  const decoded = JSON.parse(transforms.decodeJwt(header + "." + payload + "."));
+  assert.deepEqual(decoded.header, { alg: "none" });
+  assert.deepEqual(decoded.payload, claims);
+  assert.deepEqual(decoded.claimDatesUtc, {
+    exp: "1970-01-01T00:01:00.000Z",
+    iat: "1970-01-01T00:00:00.000Z",
+    nbf: "1970-01-01T00:00:30.000Z",
+  });
 });
 
 test("Base64 round-trips Unicode and distinguishes binary from UTF-8 input", () => {
@@ -106,9 +119,12 @@ test("URL encoding distinguishes percent escapes from form-field plus handling",
 });
 
 test("UUID Generator produces unique v4 identifiers and validates batch size", () => {
-  const values = transforms.generateUuids("100").split("\n");
-  assert.equal(new Set(values).size, 100);
-  assert.ok(values.every((value) => /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value)));
+  for (const count of [1, 10, 100]) {
+    const values = transforms.generateUuids(String(count)).split("\n");
+    assert.equal(values.length, count);
+    assert.equal(new Set(values).size, count);
+    assert.ok(values.every((value) => /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value)));
+  }
   for (const value of ["101", "0", "1.5", "", "2e1"]) assert.throws(() => transforms.generateUuids(value), /whole number/);
 });
 
@@ -121,6 +137,8 @@ test("Regex Tester returns named groups, handles empty matches and caps large ru
   assert.deepEqual(JSON.parse(transforms.regexMatches("a+", "d", "aa")).matches[0].indices, [[0, 2]]);
   assert.equal(JSON.parse(transforms.regexMatches("a+", "", "a".repeat(500001))).stoppedAtLimit, true);
   assert.throws(() => transforms.regexMatches("[", "g", ""), SyntaxError);
+  const multiline = JSON.parse(transforms.regexMatches("^(ok)", "gim", "OK\nignore\nok")).matches;
+  assert.deepEqual(multiline.map(({ index }) => index), [0, 10]);
 });
 
 test("Cron Generator previews weekday and timezone schedules and rejects invalid syntax", async () => {
@@ -132,6 +150,9 @@ test("Cron Generator previews weekday and timezone schedules and rejects invalid
   await assert.rejects(converters.previewCron("61 * * * *", "UTC", now));
   await assert.rejects(converters.previewCron("@reboot", "UTC", now), /five cron fields/);
   await assert.rejects(converters.previewCron("0 1 * * *", "Invalid/Zone", now), RangeError);
+  const dstPreview = await converters.previewCron("0 9 * * *", "America/New_York", new Date("2025-03-08T00:00:00Z"));
+  assert.match(dstPreview, /8 Mar 2025.+09:00.+GMT-5/);
+  assert.match(dstPreview, /9 Mar 2025.+09:00.+GMT-4/);
 });
 
 test("cURL Converter accepts copied multiline commands and rejects unsupported or nonliteral input", () => {
@@ -142,6 +163,9 @@ test("cURL Converter accepts copied multiline commands and rejects unsupported o
   assert.match(curlToPython("curl -sS --compressed 'https://example.test?a=1' -G -d 'b=x+y'"), /example.test\?a=1&b=x\+y/);
   assert.match(curlToPython("curl https://example.test -I -L -u 'demo:pass'"), /"HEAD"[\s\S]+auth=\("demo", "pass"\)[\s\S]+allow_redirects=True/);
   assert.match(curlToPython("curl https://example.test --data-raw '-sS'"), /data="-sS"/);
+  const bearer = curlToPython("curl 'https://example.test/items?q=a%20b' -H 'Authorization: Bearer demo-token'");
+  assert.match(bearer, /"GET"[\s\S]+"https:\/\/example\.test\/items\?q=a%20b"/);
+  assert.match(bearer, /"Authorization":"Bearer demo-token"/);
   assert.throws(() => curlToPython("curl https://example.test --data @payload.json"), /File arguments/);
   assert.throws(() => curlToPython('curl "$TARGET"'), /literal/);
   assert.throws(() => curlToPython("curl https://example.test --unsupported"), /Unsupported cURL option/);
@@ -190,6 +214,8 @@ test("CSS Minifier keeps significant spacing, quoted strings, and license commen
   const output = await converters.minifyCss('/*! keep */\n/* ordinary */\n.a .b { width: calc(1px + 2%); content: "a b"; }');
   assert.equal(output, '/*! keep */.a .b{width:calc(1px + 2%);content:"a b"}');
   await assert.rejects(converters.minifyCss(".a {"));
+  await assert.rejects(converters.minifyCss("   "), /stylesheet/);
+  assert.match(await converters.minifyCss(".x { color: red }\n/*# sourceMappingURL=demo.css.map */"), /sourceMappingURL=demo\.css\.map/);
 });
 
 test("Webhook Inspector creates, captures, lists and deletes a private inbox with bounded retention", async () => {

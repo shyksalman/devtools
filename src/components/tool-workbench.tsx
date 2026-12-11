@@ -174,10 +174,10 @@ export function ToolWorkbench({ slug, content }: { slug: string; content: Pick<T
       {isRegex && (
         <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_8rem]">
           <label className="grid min-w-0 gap-1 text-sm text-muted">Pattern
-            <input className={control} spellCheck={false} value={pattern} onChange={(event) => { invalidate(); setPattern(event.target.value); }} />
+            <input className={control + " min-w-0 w-full"} spellCheck={false} value={pattern} onChange={(event) => { invalidate(); setPattern(event.target.value); }} />
           </label>
-          <label className="grid gap-1 text-sm text-muted">Flags
-            <input className={control} spellCheck={false} value={flags} onChange={(event) => { invalidate(); setFlags(event.target.value); }} />
+          <label className="grid min-w-0 gap-1 text-sm text-muted">Flags
+            <input className={control + " min-w-0 w-full"} spellCheck={false} value={flags} onChange={(event) => { invalidate(); setFlags(event.target.value); }} />
           </label>
         </div>
       )}

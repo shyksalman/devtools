@@ -119,8 +119,13 @@
 .site-shell .lede{color:var(--text-3);font-size:clamp(1rem,1.4vw,1.1rem);margin:0 auto;max-width:76ch}
 
 @media (min-width:861px){
-  .site-shell .home-intro{min-height:calc(100vh - 68px);min-height:calc(100svh - 68px)}
-  .site-shell .home-intro .bench textarea,.site-shell .home-intro .out{height:clamp(160px,26svh,320px)}
+  .site-shell .home-intro{
+    min-height:calc(100vh - 68px);min-height:calc(100svh - 68px);
+    display:flex;flex-direction:column;
+  }
+  .site-shell .home-intro .bench,.site-shell .home-intro .bench-in{display:flex;flex:1;flex-direction:column}
+  .site-shell .home-intro .panes{flex:1}
+  .site-shell .home-intro .bench textarea,.site-shell .home-intro .out{flex:1 0 auto;height:clamp(160px,26svh,320px)}
 }
 @media (min-width:861px) and (max-height:780px){
   .site-shell .home-intro{padding-top:22px}
