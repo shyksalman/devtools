@@ -353,6 +353,7 @@
 .site-shell .editorial-page { max-width: 800px; margin-inline: auto; }
 .site-shell .editorial-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; color: var(--text-2); }
 .site-shell .editorial-flow h2 { margin-bottom: 10px; color: var(--text); font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+.site-shell .editorial-flow :is(p, li, dt, dd) { overflow-wrap: anywhere; }
 .site-shell .editorial-flow p + p { margin-top: 12px; }
 .site-shell .editorial-byline { margin-top: 14px; color: var(--text-3); font: 500 12px var(--mono); }
 .site-shell .editorial-code { margin-top: 12px; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; }

@@ -42,7 +42,11 @@ export async function minifyCss(input: string) {
       node.raws.after = "";
       node.raws.semicolon = false;
     }
-    if (node.type === "comment" && !node.text.startsWith("!") && !/^[#@]\s*sourceMappingURL=/.test(node.text)) node.remove();
+    if (node.type === "comment") {
+      const notice = /^!|@(?:license|preserve)\b/i.test(node.text);
+      const sourceMap = /^[#@]\s*sourceMappingURL=/.test(node.text);
+      if (!notice && !sourceMap) node.remove();
+    }
   });
   root.raws.after = "";
   return root.toString();

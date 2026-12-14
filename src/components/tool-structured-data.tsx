@@ -33,7 +33,7 @@ const featureLists: Partial<Record<string, readonly string[]>> = {
   "css-minifier": [
     "Remove layout whitespace and ordinary standalone comments",
     "Keep spaces that carry meaning",
-    "Keep license and source-map comments",
+    "Keep /*! comments, @license, @preserve and source-map directives",
     "Copy or download the result",
     "Runs in the browser",
   ],

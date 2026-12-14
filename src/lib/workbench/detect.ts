@@ -1,3 +1,4 @@
+import { formatJson } from "./json-text";
 import { formatHtml, previewCron, yamlToJson } from "./converters";
 import { base64, decodeJwt } from "./transforms";
 
@@ -16,9 +17,9 @@ export function detectJson(input: string): Detection {
   try {
     const value = JSON.parse(input);
     const details = Array.isArray(value) ? `${value.length} items` : `${Object.keys(value).length} keys`;
-    return { name: "JSON", details, slug: "json-formatter", color: "--c-json", output: JSON.stringify(value, null, 2), json: true };
+    return { name: "JSON", details, slug: "json-formatter", color: "--c-json", output: formatJson(input), json: true };
   } catch (error) {
-    return { name: "Invalid JSON", slug: "json-validator", color: "--danger", output: errorMessage(error) };
+    return { name: error instanceof SyntaxError ? "Invalid JSON" : "Preview unavailable", slug: "json-validator", color: "--danger", output: errorMessage(error) };
   }
 }
 

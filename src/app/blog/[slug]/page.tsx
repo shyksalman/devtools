@@ -63,12 +63,13 @@ export default async function GuidePage({ params }: Props) {
               <h2>{title}</h2>
               {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {code && <CodeExample label={code.language}>{code.source}</CodeExample>}
-              {code?.result && <CodeExample label="Result">{code.result}</CodeExample>}
+              {code?.result && <CodeExample label={code.resultLabel ?? "Result"}>{code.result}</CodeExample>}
             </section>
           ))}
           <DisplayAd placement="content" />
           <section><h2>Frequently asked questions</h2><Questions items={guide.faq} /></section>
           <section><h2>Try it with these tools</h2><RelatedLinks links={toolLinks} /></section>
+          <section><h2>Technical reference</h2><a className="text-accent underline" href={guide.reference.href}>{guide.reference.label}</a></section>
           <section><h2>Related developer guides</h2><RelatedLinks links={guideLinks} /></section>
         </div>
       </article>

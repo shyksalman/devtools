@@ -85,7 +85,7 @@ export function ToolDirectory({ cardCopy }: { cardCopy: ToolCardCopy }) {
                     <Link href={`/tools/${tool.slug}`}>
                       <span className="glyph" aria-hidden="true">{glyphs[tool.slug]}</span>
                       <strong>{cardCopy[tool.slug]?.name ?? tool.name}</strong>
-                      <span>{cardCopy[tool.slug]?.description ?? tool.description}{tool.slug === "webhook-inspector" && <><br /><span className="flag">Stores requests on our server for 30 minutes</span></>}</span>
+                      <span>{cardCopy[tool.slug]?.description ?? tool.description}{tool.slug === "webhook-inspector" && <><br /><span className="flag">Stores requests on our server for up to 30 minutes</span></>}</span>
                     </Link>
                   </li>
                 ))}

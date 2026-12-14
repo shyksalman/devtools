@@ -1,3 +1,5 @@
+import { inspectComparisonInput } from "./json-text";
+
 type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 type DifferenceKind = "added" | "removed" | "changed";
 
@@ -13,13 +15,19 @@ type Work = { location: Location | null; before?: JsonValue; after?: JsonValue }
 
 export const detailLimit = 250;
 
-function parse(input: string, side: string): JsonValue {
+function parse(input: string, side: string) {
   if (!input.trim()) throw new Error(side + " JSON is empty.");
   if (input.length > 1_000_000) throw new Error(side + " JSON exceeds 1,000,000 characters.");
+  let value: JsonValue;
   try {
-    return JSON.parse(input) as JsonValue;
+    value = JSON.parse(input);
   } catch (error) {
     throw new Error(side + " JSON is invalid. " + (error instanceof Error ? error.message : ""));
+  }
+  try {
+    return { value, ...inspectComparisonInput(input) };
+  } catch (error) {
+    throw new Error(side + " JSON: " + (error instanceof Error ? error.message : "Check numeric precision."));
   }
 }
 
@@ -35,7 +43,9 @@ function pointer(location: Location | null) {
 export function compareJson(left: string, right: string) {
   const counts = { added: 0, removed: 0, changed: 0 };
   const differences: JsonDifference[] = [];
-  const pending: Work[] = [{ location: null, before: parse(left, "Original"), after: parse(right, "Updated") }];
+  const original = parse(left, "Original");
+  const updated = parse(right, "Updated");
+  const pending: Work[] = [{ location: null, before: original.value, after: updated.value }];
 
   while (pending.length) {
     const { location, before, after } = pending.pop()!;
@@ -63,5 +73,5 @@ export function compareJson(left: string, right: string) {
     if (++counts[kind] <= detailLimit) differences.push({ kind, path: pointer(location), before, after });
   }
 
-  return { counts, differences };
+  return { counts, differences, repeatedKeys: original.repeated || updated.repeated };
 }

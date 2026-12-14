@@ -43,7 +43,7 @@ export default function HomePage() {
       <section className="home-intro" aria-labelledby="home-heading">
         <div className="hero">
           <p className="status"><i aria-hidden="true" />{toolCount} tools online, no sign-up</p>
-          <h1 id="home-heading">Paste anything. Get the right developer tool.</h1>
+          <h1 id="home-heading">Paste a sample. Find a developer tool.</h1>
           <p className="lede">Paste JSON, a JWT, a cron expression, SQL or a cURL command to preview a result and open the matching developer tool.</p>
         </div>
         <PasteWorkbench />
@@ -65,7 +65,7 @@ export default function HomePage() {
         <ol className="steps">
           <li><h3>Paste</h3><p>Copy something from a log, an API response, a config file or a ticket and paste it into the input box.</p></li>
           <li><h3>Detect</h3><p>ToolsRivet checks the shape of the text, such as braces for JSON, three dot-separated parts for a JWT, or five fields for cron, and shows a quick result.</p></li>
-          <li><h3>Go deeper</h3><p>If you need more, such as removing trailing commas from JSON or inspecting a JWT’s claims, the Open tool button takes you to the full tool for that format.</p></li>
+          <li><h3>Go deeper</h3><p>If you need more, such as removing trailing commas from JSON or inspecting a JWT’s claims, open the suggested tool and paste your sample there. The link carries only the tool address.</p></li>
         </ol>
       </section>
 
@@ -92,10 +92,10 @@ export default function HomePage() {
 
       <section className="block" id="data" aria-labelledby="data-h">
         <h2 id="data-h">What happens to your data</h2>
-        <p className="sub">Most of what developers paste into tools like these is sensitive: tokens, customer records, internal URLs. Here is exactly where it goes.</p>
+        <p className="sub">Use synthetic examples in place of live tokens, customer records and private URLs.</p>
         <div className="split">
           <div><h3>Most tools: stays in your browser</h3><p>The detector and browser-based tools process pasted input on your device without sending it to a server. Google AdSense loads separately and may receive browsing data.</p></div>
-          <div className="warn"><h3>Webhook Inspector: stored for 30 minutes</h3><p>Incoming requests are held in server memory until the inbox expires 30 minutes after creation or you delete it. Don’t send production secrets to a test URL.</p></div>
+          <div className="warn"><h3>Webhook Inspector: stored for up to 30 minutes</h3><p>The inbox holds the latest 20 requests in server memory. A restart can clear it early. You can delete it yourself. Don’t send production secrets to a test URL.</p></div>
         </div>
         <p className="privacy-note">Full details are in our <Link href="/privacy">Privacy Policy</Link>.</p>
       </section>

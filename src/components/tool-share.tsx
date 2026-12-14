@@ -60,7 +60,7 @@ export function ToolShare({ url, name }: { url: string; name: string }) {
       </div>
       <p className="min-h-6 leading-6 text-muted" role="status" aria-live="polite">{status}</p>
       <details className="info-panel p-3">
-        <summary className="cursor-pointer font-medium">Cite or embed this tool</summary>
+        <summary className="cursor-pointer font-medium">Link to this tool</summary>
         <a className="mt-2 block break-all text-accent underline" href={url}>{url}</a>
         <textarea readOnly rows={3} aria-label="HTML citation link" onFocus={(event) => event.currentTarget.select()}
           className="mt-2 block w-full rounded-lg border border-line bg-canvas p-2 font-mono"

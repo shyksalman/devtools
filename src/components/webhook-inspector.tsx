@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { webhookSample } from "@/lib/workbench/samples";
 import type { WebhookEvent, WebhookInbox } from "@/lib/workbench/webhook-types";
 
 const button = "btn disabled:opacity-50";
@@ -59,7 +60,7 @@ export function WebhookInspector() {
 
   async function sendSample(current: WebhookInbox & { url: string }) {
     await readResponse(await fetch(current.url, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: "demo.created", test: true }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: webhookSample,
     }));
     await refresh(current);
     setMessage({ text: "Sample event received." });

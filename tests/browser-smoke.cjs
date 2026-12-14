@@ -44,8 +44,8 @@ async function verify() {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Guides" }).click();
     await page.getByRole("heading", { name: "Developer guides", exact: true }).waitFor();
     assert.equal(await page.locator(".guide-grid a").count(), 15);
-    await page.getByRole("link", { name: /What Is JSON\? A Complete Developer Guide/ }).click();
-    await page.getByRole("heading", { name: "What Is JSON? A Complete Developer Guide" }).waitFor();
+    await page.getByRole("link", { name: /What Is JSON\? Reading an API Response/ }).click();
+    await page.getByRole("heading", { name: "What Is JSON? Reading an API Response" }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Guide mobile width");
     await page.getByRole("article").getByRole("link", { name: "JSON Validator", exact: true }).click();
     await page.getByRole("heading", { name: "JSON Validator & Syntax Checker", exact: true }).waitFor();
@@ -58,7 +58,7 @@ async function verify() {
       "0px",
       "The global stylesheet must be applied.",
     );
-    await page.getByRole("heading", { name: "Paste anything. Get the right developer tool." }).waitFor();
+    await page.getByRole("heading", { name: "Paste a sample. Find a developer tool." }).waitFor();
     assert.equal(await page.evaluate(async () => (await document.fonts.load('500 16px Geist')).length), 1);
     const bench = page.getByRole("region", { name: "Paste and detect" });
     const result = bench.getByRole("region", { name: "Result" });
@@ -108,7 +108,7 @@ async function verify() {
     await page.getByRole("button", { name: "Send sample" }).click();
     await page.getByText("Sample event received.", { exact: true }).waitFor();
     await page.locator("summary").first().click();
-    await page.getByText(/demo\.created/).waitFor();
+    await page.locator("details pre").filter({ hasText: /demo\.created/ }).waitFor();
     await page.getByRole("button", { name: "Delete inbox" }).click();
     await page.getByText("Inbox deleted.", { exact: true }).waitFor();
     console.log("Webhook Inspector passed inbox creation, sample delivery, reading, and deletion.");
@@ -154,10 +154,17 @@ async function verify() {
     assert.ok(await flags.evaluate((input) => input === document.activeElement));
     await page.setViewportSize({ width: 390, height: 844 });
 
+    await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(baseUrl + "/tools/json-comparer");
+    const checkReflow = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "JSON Comparer must fit the viewport");
+    };
+    await checkReflow();
     await page.getByRole("button", { name: "Load example" }).click();
     await page.getByRole("button", { name: "Compare JSON" }).click();
     await page.getByText("4 differences found.", { exact: true }).waitFor();
+    await checkReflow();
     assert.equal(await page.locator("mark[data-difference]").count(), 5);
     await page.getByRole("button", { name: "Removed 1" }).click();
     await page.getByText("/legacy", { exact: true }).waitFor();
@@ -166,6 +173,12 @@ async function verify() {
     await page.getByRole("button", { name: "Edit inputs" }).click();
     await page.getByRole("textbox", { name: "Original JSON" }).waitFor();
     assert.equal(await page.getByText("/version", { exact: true }).count(), 0);
+
+    await page.getByRole("textbox", { name: "Original JSON", exact: true }).fill('{"id":9007199254740992}');
+    await page.getByRole("textbox", { name: "Updated JSON", exact: true }).fill('{"id":9007199254740993}');
+    await page.getByRole("button", { name: "Compare JSON" }).click();
+    await page.getByRole("alert").filter({ hasText: /precision/ }).waitFor();
+    await checkReflow();
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(baseUrl + "/tools/json-formatter");
@@ -191,6 +204,18 @@ async function verify() {
         return element.scrollHeight - element.clientHeight - element.scrollTop < 5;
       }, name === "input" ? 0 : 1);
     }
+    await page.setViewportSize({ width: 320, height: 720 });
+    const sitemap = await (await fetch(baseUrl + "/sitemap.xml")).text();
+    const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => new URL(url).pathname);
+    assert.ok(paths.length >= 39);
+    for (const path of paths) {
+      const response = await page.goto(baseUrl + path);
+      assert.equal(response.status(), 200, path);
+      await page.evaluate(() => document.fonts.ready);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(width <= 320, path + " is " + width + "px wide at 320px");
+    }
+    console.log(paths.length + " sitemap pages passed HTTP and 320px reflow checks.");
     assert.deepEqual(errors, []);
     console.log("JSON Formatter passed large paste, repair, wheel scrolling and both End buttons.");
   } finally {

@@ -17,7 +17,7 @@ export default function FAQPage() {
         ["Does the UUID generator work over HTTP?", "Secure browser randomness is generally available on HTTPS and localhost. Use HTTPS if you open the site through a remote or local-network address."],
         ["What should I include in a bug report?", "Include the tool, browser version, input mode, expected behavior and a synthetic input that reproduces it. Remove credential values and private callback URLs."],
       ]} />
-      <p>For hands-on walkthroughs, browse the <Link href="/blog">developer guides</Link>. Read the <Link href="/privacy">Privacy Policy</Link> for details or <Link href="/contact">contact the maintainer</Link> with a question.</p>
+      <p>To replace an expired inbox, open <Link href="/tools/webhook-inspector">Webhook Inspector</Link>. For hands-on walkthroughs, browse the <Link href="/blog">developer guides</Link>. Read the <Link href="/privacy">Privacy Policy</Link> for details or <Link href="/contact">contact the maintainer</Link> with a question.</p>
     </InformationPage>
   );
 }

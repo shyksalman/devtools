@@ -1,13 +1,10 @@
 "use client";
 
 import { Fragment, useMemo, useState, type FormEvent } from "react";
+import { comparisonSamples } from "@/lib/workbench/samples";
 import { compareJson, detailLimit, type JsonDifference } from "@/lib/workbench/json-compare";
 import { jsonHighlightRanges } from "@/lib/workbench/json-highlight";
 
-const examples = [
-  '{\n  "project": "ToolsRivet",\n  "version": 1,\n  "tools": ["format", "validate"],\n  "legacy": true\n}',
-  '{\n  "project": "ToolsRivet",\n  "version": 2,\n  "tools": ["format", "validate", "compare"],\n  "privacy": "local"\n}',
-];
 const kinds = ["added", "removed", "changed"] as const;
 const badges = {
   added: "border-success/30 bg-success/10 text-success",
@@ -98,7 +95,7 @@ export function JsonComparer() {
           {highlights && <button type="button" className={control} onClick={() => setShowHighlights(!showHighlights)}>
             {showHighlights ? "Edit inputs" : "Show highlights"}
           </button>}
-          <button type="button" className={control} onClick={() => { setOriginal(examples[0]); setUpdated(examples[1]); resetResults(); }}>Load example</button>
+          <button type="button" className={control} onClick={() => { setOriginal(comparisonSamples[0]); setUpdated(comparisonSamples[1]); resetResults(); }}>Load example</button>
           <button type="button" className={control} onClick={() => { setOriginal(updated); setUpdated(original); resetResults(); }}>Swap</button>
           <button type="button" className={control} onClick={() => { setOriginal(""); setUpdated(""); resetResults(); }}>Clear</button>
         </div>
@@ -123,7 +120,8 @@ export function JsonComparer() {
       </form>
       {error && <p role="alert" className="mt-4 break-words rounded-lg border border-danger/30 p-3 text-sm text-danger">{error}</p>}
       <div role="status" className={result ? "mt-6 text-sm text-muted" : "sr-only"}>
-        {result && (total === 0 ? "The JSON values are identical." : total + (total === 1 ? " difference found." : " differences found."))}
+        {result?.repeatedKeys && <p>Repeated keys detected. Only the last value for each key is compared.</p>}
+        {result && (total === 0 ? "No differences in the parsed values." : total + (total === 1 ? " difference found." : " differences found."))}
       </div>
       {result && (
         <div aria-label="Comparison results">

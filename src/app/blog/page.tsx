@@ -3,7 +3,7 @@ import { BreadcrumbData, Breadcrumbs } from "@/components/editorial";
 import { guides, guidePath } from "@/lib/guides";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("/blog", "Developer Guides", "Practical guides to JSON, cron, webhooks, SQL, regular expressions and web formats, with runnable examples and related browser tools.");
+export const metadata = pageMetadata("/blog", "Developer Guides", "Practical guides to JSON, cron, webhooks, SQL, regular expressions and web formats, with code samples and related browser tools.");
 const crumbs = [{ href: "/", label: "Home" }, { href: "/blog", label: "Developer guides" }];
 
 export default function BlogPage() {

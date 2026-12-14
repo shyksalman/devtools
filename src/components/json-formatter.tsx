@@ -8,6 +8,8 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import { Check, Copy, Download, FileJson, Minimize2, Sparkles, Trash2 } from "lucide-react";
 
 import { SiteTheme } from "@/components/site-shell";
+import { formatterSample } from "@/lib/workbench/samples";
+import { formatJson } from "@/lib/workbench/json-text";
 import { correctJsonCommas } from "@/lib/correct-json";
 
 const editorExtensions = [
@@ -26,17 +28,6 @@ function scrollToEnd(editor: ReactCodeMirrorRef | null) {
   }
 }
 
-const sample = `{
-  "name": "ToolsRivet",
-  "description": "Simple tools for developers",
-  "version": 1,
-  "features": ["format", "validate", "minify"],
-  "privacy": {
-    "browserOnly": true,
-    "accountRequired": false
-  },
-  "active": true
-}`;
 
 type Result = { text: string; valid: boolean; message: string };
 
@@ -44,7 +35,7 @@ export function JsonFormatter() {
   const editorTheme = useContext(SiteTheme) === "dark" ? oneDark : "light";
   const inputEditor = useRef<ReactCodeMirrorRef>(null);
   const outputEditor = useRef<ReactCodeMirrorRef>(null);
-  const [input, setInput] = useState(sample);
+  const [input, setInput] = useState(formatterSample);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
   const output = result?.text ?? "";
@@ -52,8 +43,7 @@ export function JsonFormatter() {
   const validateAndFormat = useCallback((mode: "pretty" | "minify" | "correct") => {
     try {
       const corrected = mode === "correct" ? correctJsonCommas(input) : input;
-      const parsed: unknown = JSON.parse(corrected);
-      const formatted = mode === "minify" ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+      const formatted = formatJson(corrected, mode === "minify");
       const message = corrected !== input
         ? "Trailing commas removed · Corrected JSON is in Output"
         : mode === "minify"
@@ -100,7 +90,7 @@ export function JsonFormatter() {
       <div className="workspace-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-medium"><FileJson size={17} className="text-accent" /> JSON workspace <span className="ml-1 rounded-md bg-canvas px-2 py-1 text-[10px] text-muted">JSON</span></div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => { setInput(sample); setResult(null); }} className="rounded-lg border border-line px-3 py-2 text-xs text-muted transition hover:border-muted/60 hover:text-ink">Load sample</button>
+          <button onClick={() => { setInput(formatterSample); setResult(null); }} className="rounded-lg border border-line px-3 py-2 text-xs text-muted transition hover:border-muted/60 hover:text-ink">Load sample</button>
           <button onClick={() => { setInput(""); setResult(null); }} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs text-muted transition hover:border-danger/40 hover:text-danger"><Trash2 size={13} /> Clear</button>
         </div>
       </div>

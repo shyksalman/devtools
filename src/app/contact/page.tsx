@@ -11,7 +11,7 @@ export default function ContactPage() {
         <h2>Report a bug or suggest a feature</h2>
         <p>Open an issue in the <a href={projectUrl + "/issues"}>ToolsRivet GitHub repository</a>. Include the tool name, steps to reproduce the behavior, your browser version and a small synthetic example. Keep credentials, webhook URLs and private data out of public reports.</p>
       </section>
-      <section><h2>Report an inaccurate guide or privacy concern</h2><p>For a guide correction, include the article URL, section and expected result. For privacy or misuse reports, contact the maintainer privately through the channels above. Avoid putting personal information into a public issue.</p></section>
+      <section><h2>Report an inaccurate guide or privacy concern</h2><p>For a guide correction, include the article URL, the section, the software version and the result you observed alongside the expected result. For privacy or misuse reports, contact the maintainer privately through the channels above. Avoid putting personal information into a public issue.</p></section>
     </InformationPage>
   );
 }

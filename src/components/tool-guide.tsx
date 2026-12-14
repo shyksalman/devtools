@@ -41,13 +41,13 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
       {isFormatter && (
         <section>
           <h2>Formatter, beautifier and pretty print: what’s the difference?</h2>
-          <p>For JSON, these terms mean the same thing: reindenting parsed data so people can read it. Minify does the opposite and removes the whitespace. Formatting is meant to change only whitespace, but because the text is parsed first, integers beyond JavaScript’s safe range can lose digits, so keep long identifiers as strings.</p>
+          <p>For JSON, these terms mean the same thing: reindenting parsed data so people can read it. Minify does the opposite and removes the whitespace. Both modes preserve the original number text, escape sequences and repeated keys. Other parsers may round large numbers or discard repeated keys, so send identifiers as strings and use unique names.</p>
         </section>
       )}
       {isComparer && (
         <section>
           <h2>JSON diff vs. a plain text diff</h2>
-          <p>A text diff compares lines, so reindenting a file or reordering object keys marks nearly everything as changed. This tool parses both documents first and compares values, so only real data changes appear. The trade-off is arrays: items are compared by position, so inserting one item at the start shifts every later index. Sort both arrays by a stable key before comparing if their order isn’t meaningful.</p>
+          <p>A text diff compares lines, so reindenting a file or reordering object keys marks nearly everything as changed. This tool parses both documents first and compares values, and flags numbers that could lose precision. The trade-off is arrays: items are compared by position, so inserting one item at the start shifts every later index. Sort both arrays by a stable key before comparing if their order isn’t meaningful.</p>
         </section>
       )}
       {slug !== "webhook-inspector" && <DisplayAd placement="content" />}
@@ -67,7 +67,7 @@ export function ToolGuide({ slug, limits, related }: { slug: string; limits: Rea
         <h2>Worked example</h2><p>{guide.example}</p>
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <CodeExample label="Example input">{recipe.input}</CodeExample>
-          <CodeExample label="Example output">{recipe.output}</CodeExample>
+          <CodeExample label={["jwt-decoder", "regex-tester", "cron-generator", "webhook-inspector"].includes(slug) ? "Output summary" : "Example output"}>{recipe.output}</CodeExample>
         </div>
         {slug === "curl-to-python" && (
           <>

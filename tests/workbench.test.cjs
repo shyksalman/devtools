@@ -12,6 +12,10 @@ require.extensions[".ts"] = (module, filename) => {
   });
   module._compile(outputText, filename);
 };
+const { formatJson } = require("../src/lib/workbench/json-text.ts");
+const { detectJson } = require("../src/lib/workbench/detect.ts");
+const { comparisonSamples, webhookSample } = require("../src/lib/workbench/samples.ts");
+const { guides } = require("../src/lib/guides/index.ts");
 const transforms = require("../src/lib/workbench/transforms.ts");
 const converters = require("../src/lib/workbench/converters.ts");
 const { toolContent } = require("../src/lib/workbench/content.ts");
@@ -29,7 +33,7 @@ else delete require.extensions[".ts"];
 test("documented tool examples match deterministic output", async () => {
   assert.deepEqual(Object.keys(toolRecipes).sort(), tools.map(({ slug }) => slug).sort());
   const examples = {
-    "json-formatter": (input) => JSON.stringify(JSON.parse(input), null, 2),
+    "json-formatter": formatJson,
     "json-validator": transforms.validateJson,
     base64: (input) => transforms.base64(input, "Encode"),
     "url-encoder": (input) => transforms.urlEncode(input, "Encode", false),
@@ -300,4 +304,56 @@ test("JSON Comparer highlights the effective repeated key, empty keys and the ro
   assert.deepEqual(jsonHighlightRanges(" null ", compareJson(" null ", "[]").differences, "before"), [
     { from: 1, to: 5, kind: "changed" },
   ]);
+});
+
+test("JSON previews, formatting and minification preserve original tokens", () => {
+  const input = '{"id":9007199254740993,"value":1e400,"a":1,"a":2,"s":"a \\" , }","empty":[{},[]]}';
+  const pretty = formatJson(input);
+  assert.equal(formatJson(pretty, true), input);
+  assert.equal(detectJson(input).output, pretty);
+  assert.equal(formatJson(correctJsonCommas('{"id":9007199254740993,}'), true), '{"id":9007199254740993}');
+  assert.throws(() => formatJson("{,}"), SyntaxError);
+});
+
+test("comparison detects lossy numbers and repeated keys without treating strings as numbers", () => {
+  for (const literal of ["9007199254740993", "1e400", "1e-400", "0.10000000000000001"]) {
+    assert.throws(() => compareJson("{}", '{"id":' + literal + '}'), /Updated JSON.*precision/);
+  }
+  assert.equal(compareJson('{"id":"9007199254740992"}', '{"id":"9007199254740993"}').counts.changed, 1);
+  assert.equal(compareJson("1.00e2", "100").counts.changed, 0);
+  assert.equal(compareJson('{"a":1,"\\u0061":2}', '{"a":2}').repeatedKeys, true);
+  assert.equal(compareJson('[{"x":1},{"x":2}]', "[]").repeatedKeys, false);
+});
+
+test("marked CSS notices survive alongside source maps", async () => {
+  const css = "/* @license MIT */ /*! keep */ /* @preserve x */ /* ordinary */ .x { color: red; }";
+  assert.equal(await converters.minifyCss(css), "/* @license MIT *//*! keep *//* @preserve x */.x{color:red}");
+});
+
+test("interactive samples match the documented workflows", async () => {
+  const changes = compareJson(...comparisonSamples).differences;
+  assert.deepEqual(changes.map(({ path }) => path).sort(), ["/legacy", "/privacy", "/tools/2", "/version"]);
+  for (const { path } of changes) assert.ok(toolRecipes["json-comparer"].output.includes(path));
+  assert.ok(toolRecipes["webhook-inspector"].output.includes(webhookSample));
+  assert.equal(transforms.urlEncode("C++ & tea", "Encode", true), "C%2B%2B+%26+tea");
+  assert.equal(transforms.urlEncode("C++ & tea", "Encode", false), "C%2B%2B%20%26%20tea");
+  assert.equal(JSON.parse(await converters.yamlToJson("release: 0042")).release, 42);
+  const schedule = toolContent["cron-generator"].sample;
+  const start = new Date("2025-03-07T12:00:00Z");
+  const preview = await converters.previewCron(schedule, "America/New_York", start);
+  assert.match(preview, /7 Mar 2025.+09:00.+GMT-5/);
+  assert.match(preview, /10 Mar 2025.+09:00.+GMT-4/);
+  const utc = await converters.previewCron(schedule, "UTC", start);
+  assert.equal(utc.match(/09:00:00/g).length, 5);
+  assert.ok(toolRecipes["cron-generator"].output.includes("09:00 UTC"));
+});
+
+test("article fixtures reproduce the published SQL, YAML and CSS results", async () => {
+  const example = (slug) => guides.find((guide) => guide.slug === slug).sections[0].code;
+  const sql = example("format-sql-queries");
+  assert.equal(formatSql(sql.source), sql.result);
+  const yaml = example("json-vs-yaml");
+  assert.deepEqual(JSON.parse(await converters.yamlToJson(yaml.source)), JSON.parse(yaml.result));
+  const css = example("css-minification");
+  assert.equal(await converters.minifyCss(css.source), css.result);
 });
